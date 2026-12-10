@@ -1,0 +1,51 @@
+name: Sync VoC Data Snapshot (optional)
+
+on:
+  workflow_dispatch:
+    inputs:
+      lookback_days:
+        description: 'Lookback window in days'
+        required: false
+        default: '14'
+      engine:
+        description: 'Ingestion engine (apify only in this workflow)'
+        required: false
+        default: 'apify'
+  schedule:
+    - cron: '30 2 * * 1' # weekly Monday 08:00 IST approx
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: voc-ost-engine
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install runner deps
+        run: npm install --no-save apify-client googleapis
+      - name: Run Apify enrichment (writes public/data/ost_snapshot.json)
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          GOOGLE_SERVICE_ACCOUNT_FILE: ./service-account.json
+          LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'openai' }}
+        run: |
+          if [ -n "$GOOGLE_SERVICE_ACCOUNT_JSON" ]; then echo "$GOOGLE_SERVICE_ACCOUNT_JSON" > ./service-account.json; fi
+          node apify/scrape_and_enrich.mjs --lookbackDays ${{ github.event.inputs.lookback_days || '14' }} --config apify/input.example.json
+      - name: Commit snapshot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add public/data/ost_snapshot.json || true
+          git diff --cached --quiet || git commit -m "chore: refresh VoC OST snapshot"
+          git push

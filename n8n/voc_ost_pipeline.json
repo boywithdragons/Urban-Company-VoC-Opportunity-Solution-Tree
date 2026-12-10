@@ -1,0 +1,574 @@
+{
+  "name": "VoC OST Pipeline (Urban Company)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "voc-ost-ingest",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "wh1",
+      "name": "Webhook - Trigger Ingest",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -900,
+        200
+      ],
+      "webhookId": "voc-ost-ingest"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, message: 'VoC OST ingest started', lookback_value: $json.body.lookback_value, lookback_unit: $json.body.lookback_unit } }}",
+        "options": {}
+      },
+      "id": "resp1",
+      "name": "Respond - Accepted",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        -680,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "includeOtherFields": true,
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "lookback_value",
+              "value": "={{ $json.body.lookback_value || 14 }}",
+              "type": "number"
+            },
+            {
+              "id": "a2",
+              "name": "lookback_unit",
+              "value": "={{ $json.body.lookback_unit || 'days' }}",
+              "type": "string"
+            },
+            {
+              "id": "a3",
+              "name": "sources",
+              "value": "={{ $json.body.sources || ['reddit','youtube','appstore','internal_docs'] }}",
+              "type": "array"
+            },
+            {
+              "id": "a4",
+              "name": "google_sheet_id",
+              "value": "YOUR_GOOGLE_SHEET_ID",
+              "type": "string"
+            },
+            {
+              "id": "a5",
+              "name": "target_product",
+              "value": "Urban Company",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "cfg1",
+      "name": "Config - Normalize Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -680,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $json;\nconst value = Number(cfg.lookback_value || 14);\nconst unit = (cfg.lookback_unit || 'days').toLowerCase();\nconst days = unit === 'weeks' ? value * 7 : value;\nconst cutoff = new Date(Date.now() - days * 24*60*60*1000).toISOString();\nreturn [{ json: { ...cfg, lookback_days: days, cutoff_iso: cutoff, ingested_at: new Date().toISOString() } }];"
+      },
+      "id": "code1",
+      "name": "Code - Compute Cutoff Date",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -460,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $json;\nconst queries = ['Urban Company service experience', 'Urban Company booking problem', 'UrbanClap review'];\nconst subs = ['india','bangalore','mumbai','delhi'];\nconst out = [];\nfor (const sub of subs) {\n  for (const q of queries) {\n    out.push({ json: { source: 'reddit', subreddit: sub, query: q, cutoff_iso: cfg.cutoff_iso, lookback_days: cfg.lookback_days,\n      url: `https://www.reddit.com/r/${sub}/search.rss?q=${encodeURIComponent(q)}&restrict_sr=1&sort=new&t=year` } });\n  }\n}\nreturn out;"
+      },
+      "id": "codeReddit",
+      "name": "Code - Build Reddit Queries",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          },
+          "timeout": 30000
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "voc-ost-research-bot/1.0"
+            }
+          ]
+        }
+      },
+      "id": "httpReddit",
+      "name": "HTTP Request - Reddit RSS (public)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -20,
+        40
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "amount": 6,
+        "unit": "seconds"
+      },
+      "id": "waitReddit",
+      "name": "Wait - 6s (Reddit jitter)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        200,
+        40
+      ],
+      "webhookId": "wait-reddit-jitter"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Parse RSS XML-ish payload via regex-lite fallback; n8n RSS node can replace this in UI.\nconst cutoff = new Date($('Code - Compute Cutoff Date').first().json.cutoff_iso);\nconst body = $json.data || $json.body || JSON.stringify($json);\nconst items = [];\nconst entryRegex = /<entry>([\\s\\S]*?)<\\/entry>/g;\nlet m;\nwhile ((m = entryRegex.exec(body)) !== null) {\n  const e = m[1];\n  const get = (tag) => (e.match(new RegExp(`<${tag}[^>]*>([\\\\s\\\\S]*?)</${tag}>`)) || [,''])[1].replace(/<!\\[CDATA\\[|\\]\\]>/g,'').trim();\n  const link = (e.match(/<link[^>]*href=\"([^\"]+)\"/) || [,''])[1];\n  const title = get('title');\n  const updated = get('updated');\n  const content = get('content').replace(/<[^>]+>/g,' ').replace(/\\s+/g,' ').trim();\n  const dt = new Date(updated);\n  if (!updated || isNaN(dt.getTime()) || dt < cutoff) continue;\n  items.push({ json: {\n    voc_id: `rd-${Buffer.from(link||title).toString('base64').replace(/[^a-zA-Z0-9]/g,'').slice(0,16)}`,\n    source_channel: 'Reddit', source_url: link, author_hash: 'reddit_user',\n    published_at: dt.toISOString(), ingested_at: new Date().toISOString(),\n    raw_text: (title + '. ' + content).slice(0, 2000),\n    service_category: guessCategory(title + ' ' + content),\n    journey_stage: guessStage(title + ' ' + content)\n  }});\n}\nreturn items.length ? items : [];\nfunction guessCategory(t){ t=t.toLowerCase(); if(/salon|hair|facial|wax/.test(t)) return 'Salon'; if(/clean|sofa|bathroom/.test(t)) return 'Cleaning'; if(/ac|appliance|electric|fan|geyser/.test(t)) return 'Appliance Repair'; if(/plumb|leak|tap/.test(t)) return 'Plumbing'; if(/paint/.test(t)) return 'Painting'; return 'Cleaning'; }\nfunction guessStage(t){ t=t.toLowerCase(); if(/book|slot|checkout|payment|price/.test(t)) return 'Booking'; if(/onboard|login|otp|coupon/.test(t)) return 'Onboarding'; if(/late|no show|professional came|during/.test(t)) return 'Fulfillment'; if(/refund|warranty|again|repeat|support after/.test(t)) return 'Post-Service'; return 'Discovery'; }"
+      },
+      "id": "codeRedditMap",
+      "name": "Code - Parse & Filter Reddit by Cutoff",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        420,
+        40
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const cfg = $json;\nconst appId = '1032480595'; // Urban Company iOS app\nconst pages = [1,2,3];\nreturn pages.map(p => ({ json: { url: `https://itunes.apple.com/in/rss/customerreviews/page=${p}/id=${appId}/sortby=mostrecent/json`, cutoff_iso: cfg.cutoff_iso } }));"
+      },
+      "id": "codeApp",
+      "name": "Code - Build App Store URLs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -240,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "httpApp",
+      "name": "HTTP Request - App Store RSS JSON",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -20,
+        220
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const cutoff = new Date($('Code - Compute Cutoff Date').first().json.cutoff_iso);\nconst feed = ($json.feed) || {};\nlet entries = feed.entry || [];\nif (!Array.isArray(entries)) entries = entries ? [entries] : [];\nconst out = [];\nfor (const e of entries) {\n  const rating = e['im:rating']?.label;\n  if (!rating) continue; // skip app metadata entry\n  const updated = e.updated?.label;\n  const dt = new Date(updated);\n  if (!updated || isNaN(dt.getTime()) || dt < cutoff) continue;\n  const title = e.title?.label || '';\n  const body = e.content?.label || '';\n  const id = e.id?.label || `${updated}-${title.slice(0,20)}`;\n  out.push({ json: {\n    voc_id: `as-${String(id).replace(/[^a-zA-Z0-9]/g,'').slice(-16)}`,\n    source_channel: 'App Store', source_url: e.author?.uri?.label || 'https://apps.apple.com/in/app/urban-company/id1032480595',\n    author_hash: `as_${String(e.author?.name?.label||'anon').replace(/[^a-z0-9]/gi,'').slice(0,8).toLowerCase()}`,\n    published_at: dt.toISOString(), ingested_at: new Date().toISOString(),\n    raw_text: (title + '. ' + body).slice(0,2000),\n    service_category: guessCategory(title + ' ' + body),\n    journey_stage: guessStage(title + ' ' + body)\n  }});\n}\nreturn out;\nfunction guessCategory(t){ t=t.toLowerCase(); if(/salon|hair|facial|wax|beaut/.test(t)) return 'Salon'; if(/clean|sofa|bathroom/.test(t)) return 'Cleaning'; if(/ac|appliance|electric|fan|geyser|repair/.test(t)) return 'Appliance Repair'; if(/plumb|leak|tap/.test(t)) return 'Plumbing'; if(/paint/.test(t)) return 'Painting'; return 'Cleaning'; }\nfunction guessStage(t){ t=t.toLowerCase(); if(/book|slot|checkout|payment|price/.test(t)) return 'Booking'; if(/onboard|login|otp|coupon/.test(t)) return 'Onboarding'; if(/late|no show|professional came|during/.test(t)) return 'Fulfillment'; if(/refund|warranty|again|repeat|support after/.test(t)) return 'Post-Service'; return 'Discovery'; }"
+      },
+      "id": "codeAppMap",
+      "name": "Code - Parse & Filter App Store by Cutoff",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        200,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "append"
+      },
+      "id": "merge1",
+      "name": "Merge - All Sources",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        680,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const seen = new Set();\nconst out = [];\nfor (const {json: r} of $input.all()) {\n  const id = r.voc_id || r.source_url || JSON.stringify(r).slice(0,80);\n  if (seen.has(id)) continue;\n  seen.add(id);\n  if (!r.raw_text || String(r.raw_text).trim().length < 15) continue;\n  out.push({ json: r });\n}\nreturn out;"
+      },
+      "id": "dedupe",
+      "name": "Code - Dedupe & Validate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        900,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Config - Normalize Input').first().json.google_sheet_id }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "raw_voc",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "voc_id": "={{ $json.voc_id }}",
+            "source_channel": "={{ $json.source_channel }}",
+            "source_url": "={{ $json.source_url }}",
+            "author_hash": "={{ $json.author_hash }}",
+            "published_at": "={{ $json.published_at }}",
+            "ingested_at": "={{ $json.ingested_at }}",
+            "raw_text": "={{ $json.raw_text }}",
+            "service_category": "={{ $json.service_category }}",
+            "journey_stage": "={{ $json.journey_stage }}"
+          },
+          "matchingColumns": [
+            "voc_id"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "gsRaw",
+      "name": "Google Sheets - Upsert raw_voc",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1120,
+        120
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "__REPLACE__",
+          "name": "Google Sheets OAuth2 - UC Discovery"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.openai.com/v1/chat/completions",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "openAiApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'gpt-4o-mini', temperature: 0.1, response_format: { type: 'json_schema', json_schema: { name: 'ost_signal', strict: true, schema: { type: 'object', properties: { is_relevant: {type:'boolean'}, recurring_problem: {type:'string'}, blocked_jtbd: {type:'string'}, severity_score: {type:'integer', minimum:1, maximum:5}, target_metric: {type:'string', enum:['Activation','Onboarding Churn','Repeat Booking','Cancellation Rate']}, extracted_quote: {type:'string'}, service_category: {type:'string', enum:['Salon','Cleaning','Appliance Repair','Plumbing','Painting']}, journey_stage: {type:'string', enum:['Discovery','Booking','Onboarding','Fulfillment','Post-Service']} }, required:['is_relevant','recurring_problem','blocked_jtbd','severity_score','target_metric','extracted_quote','service_category','journey_stage'], additionalProperties:false } } }, messages: [ { role:'system', content: 'You are a Product Discovery Analyst for Urban Company. Extract a structured Opportunity Solution Tree signal from the VoC record. No sentiment summary. Use canonical problem labels. JTBD format: \"When I [situation], I want to [motivation], so I can [outcome].\" severity_score 1-5 (5=churn/blocker). extracted_quote <= 150 chars verbatim from text. If not a product opportunity, set is_relevant false and use recurring_problem=\"Not Relevant\".' }, { role:'user', content: `source_channel: ${$json.source_channel}\\nservice_category: ${$json.service_category}\\njourney_stage: ${$json.journey_stage}\\npublished_at: ${$json.published_at}\\nraw_text: ${$json.raw_text}` } ] }) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "llm1",
+      "name": "HTTP Request - LLM Extract Signal (OpenAI)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1340,
+        120
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "openAiApi": {
+          "id": "__REPLACE__",
+          "name": "OpenAI API - UC Discovery"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = $('Google Sheets - Upsert raw_voc').item.json;\nconst resp = $json;\nlet parsed = {};\ntry {\n  const content = resp.choices?.[0]?.message?.content || '{}';\n  parsed = typeof content === 'string' ? JSON.parse(content) : content;\n} catch (e) { parsed = { is_relevant:false, recurring_problem:'Parse Error', blocked_jtbd:'', severity_score:1, target_metric:'Activation', extracted_quote:'', service_category: raw.service_category, journey_stage: raw.journey_stage }; }\nconst channelWeight = ({'Reddit':1.0,'YouTube':1.1,'App Store':1.2,'Internal Docs':1.3})[raw.source_channel] || 1.0;\nconst severity = Math.max(1, Math.min(5, Number(parsed.severity_score||1)));\nreturn [{ json: {\n  signal_id: `sig-${raw.voc_id}`,\n  voc_id: raw.voc_id,\n  recurring_problem: parsed.recurring_problem || 'Not Relevant',\n  blocked_jtbd: parsed.blocked_jtbd || '',\n  severity_score: severity,\n  channel_weight: channelWeight,\n  evidence_weight: Number((severity * channelWeight).toFixed(2)),\n  target_metric: parsed.target_metric || 'Activation',\n  extracted_quote: (parsed.extracted_quote || '').toString().slice(0,150),\n  is_relevant: !!parsed.is_relevant,\n  service_category: parsed.service_category || raw.service_category,\n  journey_stage: parsed.journey_stage || raw.journey_stage,\n  processed_at: new Date().toISOString()\n}}];"
+      },
+      "id": "codeSignal",
+      "name": "Code - Normalize Signal",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1560,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Config - Normalize Input').first().json.google_sheet_id }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "ai_signals",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "signal_id": "={{ $json.signal_id }}",
+            "voc_id": "={{ $json.voc_id }}",
+            "recurring_problem": "={{ $json.recurring_problem }}",
+            "blocked_jtbd": "={{ $json.blocked_jtbd }}",
+            "severity_score": "={{ $json.severity_score }}",
+            "channel_weight": "={{ $json.channel_weight }}",
+            "evidence_weight": "={{ $json.evidence_weight }}",
+            "target_metric": "={{ $json.target_metric }}",
+            "extracted_quote": "={{ $json.extracted_quote }}",
+            "processed_at": "={{ $json.processed_at }}"
+          },
+          "matchingColumns": [
+            "signal_id"
+          ],
+          "schema": []
+        },
+        "options": {}
+      },
+      "id": "gsSignals",
+      "name": "Google Sheets - Upsert ai_signals",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1780,
+        120
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "__REPLACE__",
+          "name": "Google Sheets OAuth2 - UC Discovery"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Webhook - Trigger Ingest": {
+      "main": [
+        [
+          {
+            "node": "Config - Normalize Input",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Respond - Accepted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config - Normalize Input": {
+      "main": [
+        [
+          {
+            "node": "Code - Compute Cutoff Date",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Compute Cutoff Date": {
+      "main": [
+        [
+          {
+            "node": "Code - Build Reddit Queries",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Code - Build App Store URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Build Reddit Queries": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - Reddit RSS (public)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - Reddit RSS (public)": {
+      "main": [
+        [
+          {
+            "node": "Wait - 6s (Reddit jitter)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait - 6s (Reddit jitter)": {
+      "main": [
+        [
+          {
+            "node": "Code - Parse & Filter Reddit by Cutoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Parse & Filter Reddit by Cutoff": {
+      "main": [
+        [
+          {
+            "node": "Merge - All Sources",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Build App Store URLs": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - App Store RSS JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - App Store RSS JSON": {
+      "main": [
+        [
+          {
+            "node": "Code - Parse & Filter App Store by Cutoff",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Parse & Filter App Store by Cutoff": {
+      "main": [
+        [
+          {
+            "node": "Merge - All Sources",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Merge - All Sources": {
+      "main": [
+        [
+          {
+            "node": "Code - Dedupe & Validate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Dedupe & Validate": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets - Upsert raw_voc",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets - Upsert raw_voc": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request - LLM Extract Signal (OpenAI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request - LLM Extract Signal (OpenAI)": {
+      "main": [
+        [
+          {
+            "node": "Code - Normalize Signal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code - Normalize Signal": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets - Upsert ai_signals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "active": false,
+  "versionId": "11111111-1111-4111-8111-111111111111"
+}
