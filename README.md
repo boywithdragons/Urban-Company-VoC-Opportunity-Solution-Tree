@@ -5,7 +5,7 @@ A production-ready **Voice-of-Customer (VoC) Opportunity Solution Tree engine** 
 This refactor uses **Apify as the sole ingestion engine**. It fetches multi-channel public feedback, enforces a **lookback time window** (`days`/`weeks`), extracts structured opportunities with an LLM (not generic sentiment), upserts into a **3-tab Google Sheets** data layer, exports a snapshot, and publishes an interactive **React/Vite dashboard** on **GitHub Pages**.
 
 ## What is included
-- **Apify-only ingestion runner:** `apify/scrape_and_enrich.mjs` (Reddit, YouTube, App Store, Google Play, Internal Docs)
+- **Apify-only ingestion runner:** `apify/scrape_and_enrich.mjs` (YouTube, App Store, Google Play, Internal Docs)
 - **Scheduled + manual runs:** `.github/workflows/sync-data.yml` (`cron` + `workflow_dispatch` with `lookback_days`, `sources`, `target_product`)
 - **3-tab Google Sheets schema:** `raw_voc`, `ai_signals`, `opportunity_matrix` (upserted on every run)
 - **Deterministic scoring:** Weighted Evidence + Severity + Channel Breadth + Confidence
@@ -119,7 +119,7 @@ The pipeline maps raw comments into OST nodes (no generic sentiment). Use this s
 - **Channel Breadth Bonus:** 1 ch = 10, 2 = 30, 3 = 45, 4 = 60
 - **Confidence Multiplier:** High = 100, Medium = 65, Low = 35
 - **Confidence rule:** High if signals >= 4 and channels >= 3; Medium if signals >= 2 and channels >= 2; else Low
-- **Evidence weight per signal:** `severity_score * channel_weight` (Reddit 1.0, YouTube 1.1, App Store 1.2, Google Play 1.2, Internal Docs 1.3)
+- **Evidence weight per signal:** `severity_score * channel_weight` (YouTube 1.1, App Store 1.2, Google Play 1.2, Internal Docs 1.3)
 
 The web app recomputes scores live from `ai_signals` + `raw_voc` for the selected lookback window.
 
@@ -131,7 +131,6 @@ The web app recomputes scores live from `ai_signals` + `raw_voc` for the selecte
 **Required for live Apify ingestion**
 - `APIFY_TOKEN` (secret)
 - `VITE_APIFY_TOKEN` or local browser use is **not recommended** for public sites; prefer GitHub Actions secrets
-- `APIFY_ACTOR_REDDIT` (var/secret)
 - `APIFY_ACTOR_YOUTUBE` (var/secret)
 - `APIFY_ACTOR_APPSTORE` (var/secret)
 - `APIFY_ACTOR_GOOGLEPLAY` (var/secret)
@@ -165,7 +164,6 @@ export APIFY_TOKEN=...
 export OPENAI_API_KEY=...
 export GOOGLE_SHEET_ID=...
 export GOOGLE_SERVICE_ACCOUNT_FILE=./secrets/service-account.json
-export APIFY_ACTOR_REDDIT=...
 export APIFY_ACTOR_YOUTUBE=...
 export APIFY_ACTOR_APPSTORE=...
 export APIFY_ACTOR_GOOGLEPLAY=...
@@ -174,7 +172,7 @@ node apify/scrape_and_enrich.mjs --config apify/input.example.json
 
 ### Lookback override
 ```bash
-node apify/scrape_and_enrich.mjs --lookbackDays 14 --sources reddit,appstore,youtube,googleplay
+node apify/scrape_and_enrich.mjs --lookbackDays 14 --sources appstore,youtube,googleplay,internal_docs
 ```
 
 The runner:
@@ -194,7 +192,7 @@ Workflow: `.github/workflows/sync-data.yml`
 - **Scheduled:** daily cron
 - **Manual:** `workflow_dispatch` inputs
   - `lookback_days` (default `30`)
-  - `sources` (default `reddit,youtube,appstore,googleplay,internal_docs`)
+  - `sources` (default `youtube,appstore,googleplay,internal_docs`)
   - `target_product` (default `Urban Company`)
 
 The workflow runs the Apify runner and commits updated snapshot files if changed.

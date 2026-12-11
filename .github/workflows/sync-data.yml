@@ -8,9 +8,9 @@ on:
         required: false
         default: '14'
       sources:
-        description: 'Comma-separated sources: reddit,youtube,appstore,googleplay,internal_docs'
+        description: 'Comma-separated sources: youtube,appstore,googleplay,internal_docs'
         required: false
-        default: 'reddit,youtube,appstore,googleplay,internal_docs'
+        default: 'youtube,appstore,googleplay,internal_docs'
       target_product:
         description: 'Target product / brand name'
         required: false
@@ -41,9 +41,8 @@ jobs:
       - name: Run Apify enrichment (writes public/data/ost_snapshot.json)
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
-          APIFY_ACTOR_REDDIT: ${{ vars.APIFY_ACTOR_REDDIT || 'trudax/reddit-scraper' }}
           APIFY_ACTOR_YOUTUBE: ${{ vars.APIFY_ACTOR_YOUTUBE || 'streamers/youtube-comments-scraper' }}
-          APIFY_ACTOR_GOOGLE_PLAY: ${{ vars.APIFY_ACTOR_GOOGLE_PLAY || 'compass/google-play-reviews-scraper' }}
+          APIFY_ACTOR_GOOGLEPLAY: ${{ vars.APIFY_ACTOR_GOOGLEPLAY || vars.APIFY_ACTOR_GOOGLE_PLAY || 'compass/google-play-reviews-scraper' }}
           APIFY_ACTOR_APP_STORE: ${{ vars.APIFY_ACTOR_APP_STORE || 'apify/app-store-reviews-scraper' }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -57,7 +56,7 @@ jobs:
           if [ -n "$GOOGLE_SERVICE_ACCOUNT_JSON" ]; then echo "$GOOGLE_SERVICE_ACCOUNT_JSON" > ./service-account.json; fi
           node apify/scrape_and_enrich.mjs \
             --lookbackDays "${{ github.event.inputs.lookback_days || '14' }}" \
-            --sources "${{ github.event.inputs.sources || 'reddit,youtube,appstore,googleplay,internal_docs' }}" \
+            --sources "${{ github.event.inputs.sources || 'youtube,appstore,googleplay,internal_docs' }}" \
             --target_product "${{ github.event.inputs.target_product || 'Urban Company' }}" \
             --config apify/input.example.json
 

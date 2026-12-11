@@ -4,11 +4,10 @@
  *
  * Usage:
  *   node apify/scrape_and_enrich.mjs --config apify/input.example.json
- *   node apify/scrape_and_enrich.mjs --lookbackDays 14 --sources reddit,appstore,googleplay,youtube,internal_docs
+ *   node apify/scrape_and_enrich.mjs --lookbackDays 14 --sources appstore,googleplay,youtube,internal_docs
  *
  * Env (or .env):
  *   APIFY_TOKEN=...
- *   APIFY_ACTOR_REDDIT=trudax/reddit-scraper
  *   APIFY_ACTOR_YOUTUBE=streamers/youtube-comments-scraper
  *   APIFY_ACTOR_GOOGLE_PLAY=compass/google-play-reviews-scraper
  *   APIFY_ACTOR_APP_STORE=apify/app-store-reviews-scraper
@@ -28,34 +27,33 @@ const args = parseArgs(process.argv.slice(2));
 const configPath = args.config || 'apify/input.example.json';
 const fileCfg = fs.existsSync(configPath) ? JSON.parse(fs.readFileSync(configPath, 'utf8')) : {};
 const cfg = {
-  lookbackDays: num(args.lookbackDays ?? fileCfg.lookbackDays ?? (fileCfg.lookback_unit === 'weeks' ? (fileCfg.lookback_value || 2) * 7 : (fileCfg.lookback_value || 14))),
-  sources: (args.sources ? String(args.sources).split(',') : (fileCfg.sources || ['reddit', 'youtube', 'appstore', 'googleplay', 'internal_docs'])).map(s => s.toLowerCase().trim()),
+  lookbackDays: num(args.lookbackDays ?? fileCfg.lookbackDays ?? (fileCfg.lookback_unit === 'weeks' ? (fileCfg.lookback_value || 2) * 7 : (fileCfg.lookback_value || 14)), 14),
+  sources: (args.sources ? String(args.sources).split(',') : (fileCfg.sources || ['youtube', 'appstore', 'googleplay', 'internal_docs'])).map(s => s.toLowerCase().trim()),
   product: args.target_product || fileCfg.product || 'Urban Company',
   googleSheetId: args.googleSheetId || fileCfg.googleSheetId || process.env.GOOGLE_SHEET_ID,
   googleServiceAccountFile: fileCfg.googleServiceAccountFile || process.env.GOOGLE_SERVICE_ACCOUNT_FILE || './secrets/service-account.json',
-  maxItemsPerSource: num(fileCfg.maxItemsPerSource || 50),
-  reddit: fileCfg.reddit || { subreddits: ['india', 'bangalore', 'mumbai', 'delhi', 'pune', 'hyderabad'], queries: ['Urban Company', 'UrbanClap service'] },
+  maxItemsPerSource: num(fileCfg.maxItemsPerSource || 50, 50),
   youtube: fileCfg.youtube || { queries: ['Urban Company review India', 'Urban Company app booking problem'], maxCommentsPerVideo: 50 },
   appstore: fileCfg.appstore || { googlePlayAppId: 'com.urbanclap.urbanclap', appleAppId: '1032480595', country: 'in' },
   llmProvider: (process.env.LLM_PROVIDER || fileCfg.llmProvider || 'openai').toLowerCase(),
   actorIds: {
-    reddit: process.env.APIFY_ACTOR_REDDIT || fileCfg.actorIds?.reddit || 'trudax/reddit-scraper',
-    youtube: process.env.APIFY_ACTOR_YOUTUBE || process.env.APIFY_ACTOR_YT || fileCfg.actorIds?.youtube || 'streamers/youtube-comments-scraper',
+      youtube: process.env.APIFY_ACTOR_YOUTUBE || process.env.APIFY_ACTOR_YT || fileCfg.actorIds?.youtube || 'streamers/youtube-comments-scraper',
     googlePlay: process.env.APIFY_ACTOR_GOOGLEPLAY || process.env.APIFY_ACTOR_GOOGLE_PLAY || fileCfg.actorIds?.googlePlay || fileCfg.actorIds?.googleplay || 'compass/google-play-reviews-scraper',
     appStore: process.env.APIFY_ACTOR_APP_STORE || fileCfg.actorIds?.appStore || 'apify/app-store-reviews-scraper',
   }
 };
-const cutoff = new Date(Date.now() - cfg.lookbackDays * 24 * 60 * 60 * 1000);
+const lookbackLimit = new Date();
+const cutoff = new Date(lookbackLimit.getTime() - cfg.lookbackDays * 24 * 60 * 60 * 1000);
 console.log(`[voc-ost] product=${cfg.product} lookbackDays=${cfg.lookbackDays} cutoff=${cutoff.toISOString()} sources=${cfg.sources.join(',')}`);
 
 const apify = process.env.APIFY_TOKEN ? new ApifyClient({ token: process.env.APIFY_TOKEN }) : null;
 
 function parseArgs(argv) { const o = {}; for (let i = 0; i < argv.length; i++) { const a = argv[i]; if (a.startsWith('--')) { const k = a.slice(2); const v = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : true; o[k] = v; } } return o; }
-function num(v) { const n = Number(v); return Number.isFinite(n) ? n : undefined; }
+function num(v, fallback) { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : fallback; }
 function sha(s) { return crypto.createHash('sha1').update(String(s)).digest('hex').slice(0, 12); }
 function iso(d) { const dt = new Date(d); return isNaN(dt) ? null : dt.toISOString(); }
-function withinLookback(d) { const dt = new Date(d); return !isNaN(dt) && dt >= cutoff; }
-function normChannel(v) { const s = String(v || '').toLowerCase(); if (s.includes('google') && s.includes('play')) return 'Google Play'; if (s.includes('app store') || s === 'appstore') return 'App Store'; if (s.includes('youtube')) return 'YouTube'; if (s.includes('reddit')) return 'Reddit'; if (s.includes('internal')) return 'Internal Docs'; return v || 'Internal Docs'; }
+function withinLookback(d) { const dt = new Date(d); return !isNaN(dt.getTime()) && dt >= cutoff && dt <= lookbackLimit; }
+function normChannel(v) { const s = String(v || '').toLowerCase(); if (s.includes('google') && s.includes('play')) return 'Google Play'; if (s.includes('app store') || s === 'appstore') return 'App Store'; if (s.includes('youtube')) return 'YouTube'; if (s.includes('internal')) return 'Internal Docs'; return v || 'Internal Docs'; }
 function guessCategory(t) { t = (t || '').toLowerCase(); if (/salon|hair|facial|wax|beaut|makeup/.test(t)) return 'Salon'; if (/clean|sofa|bathroom|kitchen|pest/.test(t)) return 'Cleaning'; if (/ac|appliance|electric|fan|geyser|repair|fridge|washing|microwave|ro\b/.test(t)) return 'Appliance Repair'; if (/plumb|leak|tap|pipe/.test(t)) return 'Plumbing'; if (/paint/.test(t)) return 'Painting'; return 'Cleaning'; }
 function guessStage(t) { t = (t || '').toLowerCase(); if (/book|slot|checkout|payment|price|charge|cart/.test(t)) return 'Booking'; if (/onboard|login|otp|coupon|first time|signup/.test(t)) return 'Onboarding'; if (/late|no show|professional came|during|delay|tracking|arrive|reschedul/.test(t)) return 'Fulfillment'; if (/refund|warranty|again|repeat|support after|invoice|complain/.test(t)) return 'Post-Service'; return 'Discovery'; }
 function cleanText(v) { return String(v || '').replace(/\s+/g, ' ').trim(); }
@@ -69,74 +67,6 @@ async function runActorAndGetItems(actorId, input) {
   return items || [];
 }
 
-async function fetchReddit() {
-  const out = [];
-  // Prefer Apify actor when token exists (more reliable / scalable). Fallback to public JSON.
-  if (apify) {
-    try {
-      const searchTerms = (cfg.reddit.queries || []).slice(0, 5);
-      const urls = (cfg.reddit.subreddits || []).map(s => `https://www.reddit.com/r/${s}/search/?q=${encodeURIComponent(searchTerms[0] || cfg.product)}&restrict_sr=1&sort=new`);
-      const items = await runActorAndGetItems(cfg.actorIds.reddit, {
-        startUrls: urls.map(url => ({ url })),
-        searches: searchTerms,
-        searchPosts: true,
-        searchComments: false,
-        maxItems: cfg.maxItemsPerSource,
-        sort: 'new',
-        time: 'year'
-      });
-      for (const it of items) {
-        const published = iso(it.createdAt || it.created_at || (it.created_utc ? it.created_utc * 1000 : null) || it.timestamp);
-        if (!published || !withinLookback(published)) continue;
-        const text = cleanText(`${it.title || ''}. ${it.body || it.selftext || it.text || ''}`);
-        if (text.length < 20) continue;
-        out.push({
-          voc_id: `rd-${it.id || sha(it.url || text)}`,
-          source_channel: 'Reddit',
-          source_url: it.url || it.permalink || (it.id ? `https://www.reddit.com/comments/${it.id}` : ''),
-          author_hash: `rd_${sha(it.username || it.author || 'anon')}`,
-          published_at: published,
-          ingested_at: new Date().toISOString(),
-          raw_text: text.slice(0, 2000),
-          service_category: guessCategory(text),
-          journey_stage: guessStage(text)
-        });
-      }
-      if (out.length) return dedupe(out).slice(0, cfg.maxItemsPerSource);
-    } catch (e) { console.warn('[reddit] Apify actor failed, falling back to public JSON:', e.message); }
-  }
-
-  for (const sub of (cfg.reddit.subreddits || [])) {
-    for (const q of (cfg.reddit.queries || [cfg.product])) {
-      const url = `https://www.reddit.com/r/${encodeURIComponent(sub)}/search.json?q=${encodeURIComponent(q)}&restrict_sr=1&sort=new&t=year&limit=25`;
-      try {
-        const res = await fetch(url, { headers: { 'User-Agent': 'voc-ost-research-bot/1.0' } });
-        if (!res.ok) { console.warn('reddit non-200', res.status, sub, q); continue; }
-        const data = await res.json();
-        for (const child of (data?.data?.children || [])) {
-          const p = child.data || {};
-          const published = new Date((p.created_utc || 0) * 1000).toISOString();
-          if (!withinLookback(published)) continue;
-          const text = cleanText(`${p.title || ''}. ${(p.selftext || '').trim()}`);
-          if (text.length < 20) continue;
-          out.push({
-            voc_id: `rd-${p.id || sha(p.permalink || text)}`,
-            source_channel: 'Reddit',
-            source_url: p.permalink ? `https://www.reddit.com${p.permalink}` : url,
-            author_hash: `rd_${sha(p.author || 'anon')}`,
-            published_at: published,
-            ingested_at: new Date().toISOString(),
-            raw_text: text.slice(0, 2000),
-            service_category: guessCategory(text),
-            journey_stage: guessStage(text)
-          });
-        }
-        await sleep(1200);
-      } catch (e) { console.warn('reddit fetch failed', sub, q, e.message); }
-    }
-  }
-  return dedupe(out).slice(0, cfg.maxItemsPerSource);
-}
 
 async function fetchYouTube() {
   const out = [];
@@ -408,12 +338,12 @@ function buildMatrix(raw, signals) {
     const avgSev = items.reduce((sum, s) => sum + Number(s.severity_score || 0), 0) / Math.max(1, items.length);
     const confidence = (items.length >= 4 && channels.length >= 3) ? 'High' : (items.length >= 2 && channels.length >= 2) ? 'Medium' : 'Low';
     const confMult = confidence === 'High' ? 100 : confidence === 'Medium' ? 65 : 35;
-    const breadth = channels.length === 1 ? 10 : channels.length === 2 ? 30 : channels.length === 3 ? 45 : 60;
+    const breadth = channels.length === 0 ? 0 : channels.length === 1 ? 10 : channels.length === 2 ? 30 : channels.length === 3 ? 45 : 60;
     const priority = (weighted * 0.35) + (avgSev * 20 * 0.30) + (breadth * 0.20) + (confMult * 0.15);
     const metric = mode(items.map(s => s.target_metric));
     out.push({
       opp_id: `OPP-${sha(problem).slice(0, 6).toUpperCase()}`,
-      opportunity_title: problem.length > 72 ? problem.slice(0, 69) + '...' : problem,
+      opportunity_title: problem,
       recurring_problem_summary: problem,
       blocked_jtbd: mode(items.map(s => s.blocked_jtbd)),
       channels_present: channels.join(', '),
@@ -430,13 +360,12 @@ function buildMatrix(raw, signals) {
     });
   }
   out.sort((a, b) => b.priority_rank_score - a.priority_rank_score);
-  out.forEach((o, i) => { o.opp_id = `OPP-${String(i + 1).padStart(3, '0')}`; });
+  out.forEach((o, i) => { o.rank = i + 1; });
   return out;
 }
 
 async function main() {
   const collected = [];
-  if (cfg.sources.includes('reddit')) collected.push(...await fetchReddit());
   if (cfg.sources.includes('youtube')) collected.push(...await fetchYouTube());
   if (cfg.sources.includes('appstore') || cfg.sources.includes('apple')) collected.push(...await fetchAppStoreApple());
   if (cfg.sources.includes('googleplay') || cfg.sources.includes('playstore')) collected.push(...await fetchGooglePlay());
@@ -450,7 +379,7 @@ async function main() {
       const s = await extractSignal(r);
       const severity = Math.max(1, Math.min(5, Number(s.severity_score || 1)));
       const channel = normChannel(r.source_channel);
-      const cw = channel === 'Reddit' ? 1.0 : channel === 'YouTube' ? 1.1 : (channel === 'App Store' || channel === 'Google Play') ? 1.2 : 1.3;
+      const cw = channel === 'YouTube' ? 1.1 : (channel === 'App Store' || channel === 'Google Play') ? 1.2 : 1.3;
       signals.push({
         signal_id: `sig-${r.voc_id}`,
         voc_id: r.voc_id,

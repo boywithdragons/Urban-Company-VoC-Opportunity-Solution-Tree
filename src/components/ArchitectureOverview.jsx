@@ -2,7 +2,7 @@
 import { ArrowRight, Database, Brain, Sheet, LayoutDashboard, Radio, Clock } from 'lucide-react';
 
 const steps = [
-  { icon: Radio, title: 'Multi-channel sources', desc: 'Reddit, YouTube, App Store, Google Play, Internal Docs' },
+  { icon: Radio, title: 'Multi-channel sources', desc: 'YouTube, App Store, Google Play, Internal Docs' },
   { icon: Clock, title: 'Time-filtered ingestion', desc: 'Apify Actors fetch only records inside lookback window (days/weeks)' },
   { icon: Brain, title: 'AI OST extraction', desc: 'LLM maps raw text to problem, JTBD, severity, metric, quote (structured JSON)' },
   { icon: Sheet, title: '3-tab Google Sheets', desc: 'raw_voc -> ai_signals -> opportunity_matrix (source of truth)' },

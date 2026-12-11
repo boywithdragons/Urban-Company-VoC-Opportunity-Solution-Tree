@@ -7,14 +7,14 @@ const REPO_NAME = (import.meta.env.VITE_GITHUB_REPO || 'Urban-Company-VoC-Opport
 
 export default function PipelineTriggerModal({ lookbackDays, filters, onClose }) {
   const [copied, setCopied] = useState('');
-  const [token, setToken] = useState(() => localStorage.getItem('voc_github_pat') || (import.meta.env.VITE_GITHUB_PAT || ''));
+  const [token, setToken] = useState('');
   const [status, setStatus] = useState(null);
   const [runUrl, setRunUrl] = useState('');
 
   const lookbackValue = filters.preset === 'custom' ? Math.max(1, Number(filters.customValue || 1)) : (filters.preset === '8w' ? 8 : (lookbackDays === 'all' ? 60 : lookbackDays));
   const lookbackUnit = filters.preset === 'custom' ? filters.customUnit : (filters.preset === '8w' ? 'weeks' : 'days');
   const days = lookbackUnit === 'weeks' ? lookbackValue * 7 : lookbackValue;
-  const sources = ['reddit', 'youtube', 'appstore', 'googleplay', 'internal_docs'];
+  const sources = ['youtube', 'appstore', 'googleplay', 'internal_docs'];
 
   const payload = useMemo(() => ({
     ref: 'main',
@@ -38,8 +38,7 @@ export default function PipelineTriggerModal({ lookbackDays, filters, onClose })
 
   const trigger = async () => {
     const pat = token.trim();
-    if (!pat) { setStatus({ type: 'error', msg: 'Enter a GitHub PAT (workflow scope) to trigger the Actions workflow from the browser. Token is stored only in this browser localStorage.' }); return; }
-    localStorage.setItem('voc_github_pat', pat);
+    if (!pat) { setStatus({ type: 'error', msg: 'Enter a GitHub PAT (workflow scope) to trigger the Actions workflow from the browser. The token is used only for this session.' }); return; }
     setStatus({ type: 'loading', msg: 'Triggering GitHub Actions workflow...' });
     setRunUrl('');
     try {
@@ -98,7 +97,7 @@ export default function PipelineTriggerModal({ lookbackDays, filters, onClose })
 
           <div className="border border-slate-200 rounded-xl p-4 space-y-3 bg-slate-50/50">
             <div className="flex items-center gap-2 text-sm font-semibold text-slate-900"><KeyRound size={16} /> Trigger from browser (optional)</div>
-            <p className="text-xs text-slate-500">Enter a GitHub Personal Access Token with <code className="bg-slate-100 px-1 rounded">workflow</code> scope. The token is used only for this API call and stored in your browser localStorage (not committed). For safety, prefer triggering from GitHub Actions UI.</p>
+            <p className="text-xs text-slate-500">Enter a GitHub Personal Access Token with <code className="bg-slate-100 px-1 rounded">workflow</code> scope. The token is used only for this session and is not stored or committed. For safety, prefer triggering from GitHub Actions UI.</p>
             <div className="flex flex-col sm:flex-row gap-2">
               <input type="password" value={token} onChange={e => setToken(e.target.value)} placeholder="github_pat_... (workflow scope)"
                 className="flex-1 px-3 py-2 rounded-lg border border-slate-200 text-sm" />

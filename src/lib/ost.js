@@ -1,10 +1,9 @@
-export const CHANNELS = ['Reddit', 'YouTube', 'App Store', 'Google Play', 'Internal Docs'];
+export const CHANNELS = ['YouTube', 'App Store', 'Google Play', 'Internal Docs'];
 export const METRICS = ['Activation', 'Onboarding Churn', 'Repeat Booking', 'Cancellation Rate'];
 export const JOURNEY_STAGES = ['Discovery', 'Booking', 'Onboarding', 'Fulfillment', 'Post-Service'];
 export const CATEGORIES = ['Salon', 'Cleaning', 'Appliance Repair', 'Plumbing', 'Painting'];
 
 export const CHANNEL_COLORS = {
-  Reddit: 'bg-orange-50 text-orange-700 border-orange-200',
   YouTube: 'bg-red-50 text-red-700 border-red-200',
   'App Store': 'bg-blue-50 text-blue-700 border-blue-200',
   'Google Play': 'bg-green-50 text-green-700 border-green-200',
@@ -12,7 +11,6 @@ export const CHANNEL_COLORS = {
 };
 
 export const CHANNEL_DOT = {
-  Reddit: '#f97316',
   YouTube: '#ef4444',
   'App Store': '#3b82f6',
   'Google Play': '#22c55e',
@@ -42,11 +40,14 @@ export const CONFIDENCE_COLORS = {
 export function parseDate(d) { return new Date(d); }
 
 export function inLookback(dateStr, lookbackDays, refDate = '2026-04-10T00:00:00Z') {
-  if (lookbackDays === 'all') return true;
   const dt = parseDate(dateStr);
   const now = refDate instanceof Date ? refDate : new Date(refDate); // reference "today" (defaults to demo snapshot date; pass snapshot.meta.generated_at for live data)
-  if (isNaN(now.getTime())) return true;
-  const cutoff = new Date(now.getTime() - Number(lookbackDays) * 24 * 60 * 60 * 1000);
+  if (isNaN(dt.getTime()) || isNaN(now.getTime())) return false;
+  if (dt > now) return false;
+  if (lookbackDays === 'all') return true;
+  const days = Number(lookbackDays);
+  if (!Number.isFinite(days) || days < 0) return false;
+  const cutoff = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
   return dt >= cutoff;
 }
 
@@ -65,7 +66,6 @@ export function normalizeChannel(ch) {
   const v = String(ch || '').trim();
   if (!v) return 'Internal Docs';
   const low = v.toLowerCase();
-  if (low === 'reddit') return 'Reddit';
   if (low === 'youtube') return 'YouTube';
   if (low === 'app store' || low === 'appstore' || low === 'apple app store' || low === 'apple_app_store') return 'App Store';
   if (low === 'google play' || low === 'google_play' || low === 'play store' || low === 'playstore') return 'Google Play';
@@ -75,7 +75,6 @@ export function normalizeChannel(ch) {
 
 export function channelWeight(channel) {
   const c = normalizeChannel(channel);
-  if (c === 'Reddit') return 1.0;
   if (c === 'YouTube') return 1.1;
   if (c === 'App Store') return 1.2;
   if (c === 'Google Play') return 1.2;
@@ -105,18 +104,30 @@ export function computeOpportunityMatrix(rawVoc, signals, lookbackDays, refDate 
   }
 
   const out = [];
-  let i = 1;
   for (const [problem, items] of groups.entries()) {
     const rawItems = items.map(s => rawById.get(s.voc_id)).filter(Boolean);
     const channels = [...new Set(rawItems.map(r => normalizeChannel(r.source_channel || r.source)).filter(Boolean))];
     const channelCount = channels.length;
-    const weightedEvidence = items.reduce((sum, s) => sum + Number(s.evidence_weight || (Number(s.severity_score || 0) * Number(s.channel_weight || 1))), 0);
-    const avgSeverity = items.reduce((sum, s) => sum + Number(s.severity_score || 0), 0) / Math.max(1, items.length);
+    const validItems = items.filter(s => {
+      const severity = Number(s.severity_score);
+      return Number.isFinite(severity) && severity >= 1 && severity <= 5;
+    });
+    const weightedEvidence = items.reduce((sum, s) => {
+      const severity = Number(s.severity_score);
+      const weight = Number(s.channel_weight);
+      if (Number.isFinite(severity) && severity >= 1 && severity <= 5) {
+        return sum + (Number.isFinite(s.evidence_weight) ? Number(s.evidence_weight) : severity * (Number.isFinite(weight) ? weight : 1));
+      }
+      return sum;
+    }, 0);
+    const avgSeverity = validItems.length
+      ? validItems.reduce((sum, s) => sum + Number(s.severity_score), 0) / validItems.length
+      : 0;
     // confidence by sample size + cross-source
     const confidence = (items.length >= 4 && channelCount >= 3) ? 'High' : (items.length >= 2 && channelCount >= 2) ? 'Medium' : 'Low';
     const confidenceMultiplier = confidence === 'High' ? 100 : confidence === 'Medium' ? 65 : 35;
     // Channel breadth bonus: 1 channel=10,2=30,3=45,4=60
-    const channelBreadthBonus = channelCount === 1 ? 10 : channelCount === 2 ? 30 : channelCount === 3 ? 45 : 60;
+    const channelBreadthBonus = channelCount === 0 ? 0 : channelCount === 1 ? 10 : channelCount === 2 ? 30 : channelCount === 3 ? 45 : 60;
     const priority = (weightedEvidence * 0.35) + (avgSeverity * 20 * 0.30) + (channelBreadthBonus * 0.20) + (confidenceMultiplier * 0.15);
 
     const metric = mode(items.map(s => s.target_metric || 'Activation'));
@@ -135,9 +146,10 @@ export function computeOpportunityMatrix(rawVoc, signals, lookbackDays, refDate 
         };
       });
 
+    const opportunityId = stableOpportunityId(problem);
     out.push({
-      opp_id: `OPP-${String(i++).padStart(3,'0')}`,
-      opportunity_id: stableOpportunityId(problem),
+      opp_id: opportunityId,
+      opportunity_id: opportunityId,
       opportunity_title: toTitle(problem),
       recurring_problem_summary: problem,
       blocked_jtbd: mode(items.map(s => s.blocked_jtbd || 'JTBD not provided')),
@@ -169,7 +181,7 @@ export function computeOpportunityMatrix(rawVoc, signals, lookbackDays, refDate 
   }
 
   out.sort((a,b)=> b.priority_rank_score - a.priority_rank_score || b.weighted_evidence_score - a.weighted_evidence_score);
-  out.forEach((o, idx) => { o.rank = idx + 1; o.opp_id = `OPP-${String(idx+1).padStart(3,'0')}`; });
+  out.forEach((o, idx) => { o.rank = idx + 1; });
   return out;
 }
 
@@ -229,8 +241,7 @@ function round1(n){ return Math.round(n*10)/10; }
 function round2(n){ return Math.round(n*100)/100; }
 function latest(dates){ return dates.filter(Boolean).sort().slice(-1)[0] || null; }
 function toTitle(problem){
-  const t = String(problem || '').replace(/\.$/,'');
-  return t.length > 72 ? t.slice(0,69) + '...' : t;
+  return String(problem || '').replace(/\.$/, '').trim();
 }
 export function estimateLift(metric, priority){
   const base = metric === 'Activation' ? 'activation conversion' : metric === 'Onboarding Churn' ? 'onboarding completion' : metric === 'Repeat Booking' ? '30-day repeat booking' : 'same-day cancellation';
