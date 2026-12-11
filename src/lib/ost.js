@@ -21,6 +21,12 @@ export const CONFIDENCE_COLORS = {
   Low: 'bg-slate-100 text-slate-700'
 };
 
+function stableOpportunityId(text) {
+  let hash = 2166136261;
+  for (const char of String(text || '')) hash = Math.imul(hash ^ char.charCodeAt(0), 16777619);
+  return `OPP-${(hash >>> 0).toString(36).toUpperCase()}`;
+}
+
 export function parseDate(d) { return new Date(d); }
 
 export function inLookback(dateStr, lookbackDays, refDate = '2026-04-10T00:00:00Z') {
@@ -59,7 +65,6 @@ export function computeOpportunityMatrix(rawVoc, signals, lookbackDays, refDate 
   }
 
   const out = [];
-  let i = 1;
   for (const [problem, items] of groups.entries()) {
     const rawItems = items.map(s => rawById.get(s.voc_id)).filter(Boolean);
     const channels = [...new Set(rawItems.map(r => r.source_channel).filter(Boolean))];
@@ -90,7 +95,9 @@ export function computeOpportunityMatrix(rawVoc, signals, lookbackDays, refDate 
       });
 
     out.push({
-      opp_id: `OPP-${String(i++).padStart(3,'0')}`,
+      // Stable across ranking and refreshes; never derive identity from position.
+      opp_id: items.find(s => s.opportunity_id)?.opportunity_id || stableOpportunityId(problem),
+      opportunity_id: items.find(s => s.opportunity_id)?.opportunity_id || stableOpportunityId(problem),
       opportunity_title: toTitle(problem),
       recurring_problem_summary: problem,
       blocked_jtbd: mode(items.map(s => s.blocked_jtbd)),
@@ -111,7 +118,7 @@ export function computeOpportunityMatrix(rawVoc, signals, lookbackDays, refDate 
   }
 
   out.sort((a,b)=> b.priority_rank_score - a.priority_rank_score || b.weighted_evidence_score - a.weighted_evidence_score);
-  out.forEach((o, idx) => { o.rank = idx + 1; o.opp_id = `OPP-${String(idx+1).padStart(3,'0')}`; });
+  out.forEach((o, idx) => { o.rank = idx + 1; });
   return out;
 }
 

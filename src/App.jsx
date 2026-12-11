@@ -8,6 +8,8 @@ import OpportunityCardMobile from './components/OpportunityCardMobile';
 import EvidenceDrawer from './components/EvidenceDrawer';
 import PipelineTriggerModal from './components/PipelineTriggerModal';
 import ArchitectureOverview from './components/ArchitectureOverview';
+import DiscoveryTree from './components/DiscoveryTree';
+import ImpactScenario from './components/ImpactScenario';
 
 const DEFAULT_FILTERS = {
   preset: '30d',
@@ -349,6 +351,10 @@ export default function App() {
         </div>
 
         <FilterBar filters={filters} setFilters={setFilters} lookbackDays={lookbackDays} total={matrix.length} shown={filtered.length} onOpenPipeline={() => setShowPipeline(true)} />
+
+        <DiscoveryTree snapshot={data} matrix={filtered} />
+
+        <ImpactScenario />
 
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div>

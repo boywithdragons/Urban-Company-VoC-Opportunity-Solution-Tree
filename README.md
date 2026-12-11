@@ -11,6 +11,14 @@ It collects multi-channel feedback, enforces a **lookback time window** (`days` 
 - **Interactive web showcase:** time-window filter, engine selector/payload generator, evidence drawer, mobile cards
 - **GitHub Pages-ready:** Vite `base: './'` + deploy workflow
 
+## Phase 3/4 extension
+
+The dashboard now preserves stable opportunity identifiers across re-ranking and includes a responsive, keyboard-operable Discovery Lifecycle view: Outcome → Opportunity → Solution → Experiment, with contextual assumption/result/decision support when those records exist. It never fabricates child records; absent backend data is shown as an explicit actionable empty state.
+
+The Sheets helper now provisions normalized discovery tabs for outcomes, metrics, opportunities, evidence mappings, solutions, assumptions, experiments, results, decisions, continuous learning, and append-only audit events. See [the Phase 3/4 contract](sheets/PHASE_3_4_SCHEMA.md) for relationship, lifecycle, scoring, confidence, and impact governance.
+
+The new Impact Scenario model accepts only user-supplied inputs and labels all output as hypothetical. Missing inputs return “Not calculable”; the app does not substitute synthetic financial or performance data.
+
 ---
 
 ## Repository file tree
