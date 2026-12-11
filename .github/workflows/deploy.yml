@@ -1,4 +1,4 @@
-﻿name: Deploy to GitHub Pages
+name: Deploy to GitHub Pages
 
 on:
   push:
@@ -34,8 +34,11 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          VITE_N8N_WEBHOOK_URL: ${{ vars.VITE_N8N_WEBHOOK_URL }}
           VITE_GOOGLE_SHEET_URL: ${{ vars.VITE_GOOGLE_SHEET_URL }}
+          VITE_GOOGLE_SHEET_ID: ${{ vars.VITE_GOOGLE_SHEET_ID }}
+          VITE_GITHUB_OWNER: ${{ vars.VITE_GITHUB_OWNER }}
+          VITE_GITHUB_REPO: ${{ vars.VITE_GITHUB_REPO }}
+          VITE_GITHUB_WORKFLOW: ${{ vars.VITE_GITHUB_WORKFLOW }}
 
       - name: Add Pages fallback files
         run: |

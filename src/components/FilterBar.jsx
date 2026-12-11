@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Search, SlidersHorizontal, CalendarDays, Zap } from 'lucide-react';
 import { CHANNELS, METRICS } from '../lib/ost';
 
@@ -28,7 +28,7 @@ export default function FilterBar({ filters, setFilters, lookbackDays, total, sh
             {lookbackDays === 'all' ? 'All time' : `Last ${lookbackDays} days`}
           </div>
           <button onClick={onOpenPipeline} className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-violet-200 bg-violet-50 text-violet-700 text-xs font-semibold hover:bg-violet-100">
-            <Zap size={14} /> Generate scrape payload
+            <Zap size={14} /> Run live report
           </button>
         </div>
       </div>

@@ -1,4 +1,4 @@
-﻿name: Sync VoC Data Snapshot (optional)
+name: Sync VoC Data Snapshot (Apify)
 
 on:
   workflow_dispatch:
@@ -7,42 +7,64 @@ on:
         description: 'Lookback window in days'
         required: false
         default: '14'
-      engine:
-        description: 'Ingestion engine (apify only in this workflow)'
+      sources:
+        description: 'Comma-separated sources: reddit,youtube,appstore,googleplay,internal_docs'
         required: false
-        default: 'apify'
+        default: 'reddit,youtube,appstore,googleplay,internal_docs'
+      target_product:
+        description: 'Target product / brand name'
+        required: false
+        default: 'Urban Company'
   schedule:
     - cron: '30 2 * * 1' # weekly Monday 08:00 IST approx
 
 permissions:
   contents: write
 
+concurrency:
+  group: voc-ost-sync
+  cancel-in-progress: false
+
 jobs:
   sync:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+
       - name: Install runner deps
         run: npm install --no-save apify-client googleapis
+
       - name: Run Apify enrichment (writes public/data/ost_snapshot.json)
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          APIFY_ACTOR_REDDIT: ${{ vars.APIFY_ACTOR_REDDIT || 'trudax/reddit-scraper' }}
+          APIFY_ACTOR_YOUTUBE: ${{ vars.APIFY_ACTOR_YOUTUBE || 'streamers/youtube-comments-scraper' }}
+          APIFY_ACTOR_GOOGLE_PLAY: ${{ vars.APIFY_ACTOR_GOOGLE_PLAY || 'compass/google-play-reviews-scraper' }}
+          APIFY_ACTOR_APP_STORE: ${{ vars.APIFY_ACTOR_APP_STORE || 'apify/app-store-reviews-scraper' }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
           GOOGLE_SERVICE_ACCOUNT_FILE: ./service-account.json
           LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'openai' }}
+          OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-4o-mini' }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.0-flash' }}
         run: |
           if [ -n "$GOOGLE_SERVICE_ACCOUNT_JSON" ]; then echo "$GOOGLE_SERVICE_ACCOUNT_JSON" > ./service-account.json; fi
-          node apify/scrape_and_enrich.mjs --lookbackDays ${{ github.event.inputs.lookback_days || '14' }} --config apify/input.example.json
+          node apify/scrape_and_enrich.mjs \
+            --lookbackDays "${{ github.event.inputs.lookback_days || '14' }}" \
+            --sources "${{ github.event.inputs.sources || 'reddit,youtube,appstore,googleplay,internal_docs' }}" \
+            --target_product "${{ github.event.inputs.target_product || 'Urban Company' }}" \
+            --config apify/input.example.json
+
       - name: Commit snapshot
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add public/data/ost_snapshot.json src/data/ost_snapshot.json || true
-          git diff --cached --quiet || git commit -m "chore: refresh VoC OST snapshot"
+          git diff --cached --quiet || git commit -m "chore: refresh VoC OST snapshot (Apify)"
           git push

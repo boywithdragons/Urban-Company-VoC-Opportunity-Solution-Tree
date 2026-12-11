@@ -1,6 +1,6 @@
 # VoC OST Engine — Google Sheets Setup & Schema (3-Tab Data Layer)
 
-This system uses one Google Sheet workbook as the working data layer.
+This system uses one Google Sheet workbook as the working data layer. The Apify runner (pify/scrape_and_enrich.mjs) and GitHub Actions workflow upsert rows into these tabs on every scheduled/manual run.
 
 **Workbook name (suggested):** `UC_VoC_OST_Master`  
 **Tabs:** `raw_voc`, `ai_signals`, `opportunity_matrix`
@@ -138,7 +138,7 @@ Assuming columns are: `G=weighted_evidence_score`, `H=avg_severity`, `F=channel_
 Use `sheets/apps_script_sync.gs` inside the Sheet (Extensions → Apps Script) to:
 - normalize headers
 - recompute priority score for `opportunity_matrix`
-- expose a simple web app endpoint for n8n to pull/push rows (optional)
+- expose a simple web app endpoint for external integrations (optional)
 
 ---
 

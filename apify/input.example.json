@@ -2,37 +2,25 @@
   "lookbackDays": 14,
   "lookback_unit": "days",
   "lookback_value": 14,
-  "sources": [
-    "reddit",
-    "youtube",
-    "appstore",
-    "internal_docs"
-  ],
+  "sources": ["reddit", "youtube", "appstore", "googleplay", "internal_docs"],
   "product": "Urban Company",
+  "target_product": "Urban Company",
   "googleSheetId": "YOUR_GOOGLE_SHEET_ID",
   "googleServiceAccountFile": "./secrets/service-account.json",
   "maxItemsPerSource": 50,
   "llmProvider": "openai",
+  "actorIds": {
+    "reddit": "trudax/reddit-scraper",
+    "youtube": "streamers/youtube-comments-scraper",
+    "googlePlay": "compass/google-play-reviews-scraper",
+    "appStore": "apify/app-store-reviews-scraper"
+  },
   "reddit": {
-    "subreddits": [
-      "india",
-      "bangalore",
-      "mumbai",
-      "delhi",
-      "pune",
-      "hyderabad"
-    ],
-    "queries": [
-      "Urban Company service experience",
-      "UrbanClap booking problem",
-      "Urban Company review"
-    ]
+    "subreddits": ["india", "bangalore", "mumbai", "delhi", "pune", "hyderabad"],
+    "queries": ["Urban Company service experience", "UrbanClap booking problem", "Urban Company review"]
   },
   "youtube": {
-    "queries": [
-      "Urban Company review India",
-      "Urban Company app booking experience"
-    ],
+    "queries": ["Urban Company review India", "Urban Company app booking experience"],
     "maxCommentsPerVideo": 50
   },
   "appstore": {

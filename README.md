@@ -1,60 +1,52 @@
-# VoC OST Engine (Urban Company) — Continuous Discovery & Opportunity Solution Tree
+﻿# VoC OST Engine (Urban Company) - Apify-Only Continuous Discovery Platform
 
-A production-ready, portfolio-grade **Voice-of-Customer (VoC) Opportunity Solution Tree engine** for a consumer services marketplace (modeled on Urban Company).
+A production-ready **Voice-of-Customer (VoC) Opportunity Solution Tree engine** for a consumer services marketplace (modeled on Urban Company).
 
-It collects multi-channel feedback, enforces a **lookback time window** (`days` or `weeks`), extracts structured opportunities with an LLM (not generic sentiment), stores data in a **3-tab Google Sheets** data layer, and publishes a **mobile-first React dashboard** on **GitHub Pages**.
+This refactor uses **Apify as the sole ingestion engine**. It fetches multi-channel public feedback, enforces a **lookback time window** (`days`/`weeks`), extracts structured opportunities with an LLM (not generic sentiment), upserts into a **3-tab Google Sheets** data layer, exports a snapshot, and publishes an interactive **React/Vite dashboard** on **GitHub Pages**.
 
-## What you get
-- **Dual ingestion engines (user-selectable):** n8n workflow JSON + Apify/Node runner
-- **3-tab Google Sheets schema:** `raw_voc`, `ai_signals`, `opportunity_matrix`
+## What is included
+- **Apify-only ingestion runner:** `apify/scrape_and_enrich.mjs` (Reddit, YouTube, App Store, Google Play, Internal Docs)
+- **Scheduled + manual runs:** `.github/workflows/sync-data.yml` (`cron` + `workflow_dispatch` with `lookback_days`, `sources`, `target_product`)
+- **3-tab Google Sheets schema:** `raw_voc`, `ai_signals`, `opportunity_matrix` (upserted on every run)
 - **Deterministic scoring:** Weighted Evidence + Severity + Channel Breadth + Confidence
-- **Interactive web showcase:** time-window filter, engine selector/payload generator, evidence drawer, mobile cards
-- **GitHub Pages-ready:** Vite `base: './'` + deploy workflow
-
-## Phase 3/4 extension
-
-The dashboard now preserves stable opportunity identifiers across re-ranking and includes a responsive, keyboard-operable Discovery Lifecycle view: Outcome → Opportunity → Solution → Experiment, with contextual assumption/result/decision support when those records exist. It never fabricates child records; absent backend data is shown as an explicit actionable empty state.
-
-The Sheets helper now provisions normalized discovery tabs for outcomes, metrics, opportunities, evidence mappings, solutions, assumptions, experiments, results, decisions, continuous learning, and append-only audit events. See [the Phase 3/4 contract](sheets/PHASE_3_4_SCHEMA.md) for relationship, lifecycle, scoring, confidence, and impact governance.
-
-The new Impact Scenario model accepts only user-supplied inputs and labels all output as hypothetical. Missing inputs return “Not calculable”; the app does not substitute synthetic financial or performance data.
+- **Interactive dashboard:** 2x2 priority bubble matrix, ranked table, OST tree, channel/journey breakdown, evidence drawer, live sheet/snapshot refresh, GitHub run trigger/status
+- **GitHub Pages-ready:** Vite `base: './'` + Actions deploy workflow
 
 ---
 
-## Repository file tree
+## Repository file tree (key files)
 ```text
 voc-ost-engine/
   .github/workflows/
     deploy.yml                     # GitHub Pages build/deploy
-    sync-data.yml                  # Optional scheduled snapshot refresh
+    sync-data.yml                  # Apify scheduled + manual workflow_dispatch sync
   apify/
-    input.example.json             # Apify/runner input (lookback + sources)
-    scrape_and_enrich.mjs          # Standalone Node runner (Apify + LLM + Sheets)
-  n8n/
-    voc_ost_pipeline.json          # Importable n8n workflow (webhook + cutoff + LLM + Sheets)
+    input.example.json             # Apify actor IDs + lookback + source config
+    scrape_and_enrich.mjs          # Apify ingestion + LLM extraction + Sheets upsert + snapshot export
   public/
-    data/ost_snapshot.json         # Rich demo dataset (works out of the box)
+    data/ost_snapshot.json         # Synced/exported snapshot (also bundled in src/data)
   sheets/
-    SETUP_AND_SCHEMA.md            # 3-tab headers, formulas, setup, prompt/schema
+    SETUP_AND_SCHEMA.md            # 3-tab headers, scoring, setup
     apps_script_sync.gs            # Apps Script helper (headers, scoring, webhook)
   src/
     components/
       ArchitectureOverview.jsx
+      ChannelJourneyHeatmap.jsx
       EvidenceDrawer.jsx
       FilterBar.jsx
       OpportunityCardMobile.jsx
       OpportunityMatrix.jsx
-      PipelineTriggerModal.jsx
-    data/ost_snapshot.json         # Bundled snapshot for the app
-    lib/ost.js                     # Scoring/aggregation + lookback logic
+      OSTTree.jsx
+      PipelineTriggerModal.jsx     # Browser-triggered GitHub Actions workflow_dispatch + status
+      PriorityBubbleChart.jsx      # 2x2 bubble priority matrix
+    data/ost_snapshot.json         # Bundled demo snapshot
+    lib/ost.js                     # Scoring/aggregation/lookback/breakdown logic
     App.jsx
     index.css
     main.jsx
   .env.example
   index.html
   package.json
-  postcss.config.js
-  tailwind.config.js
   vite.config.js
   README.md
 ```
@@ -67,7 +59,11 @@ cd voc-ost-engine
 npm install
 npm run dev
 ```
-Open the local URL shown by Vite. The app loads the bundled snapshot (`src/data/ost_snapshot.json`) and works immediately.
+The app loads the bundled snapshot and supports:
+- dynamic lookback filters (7d/14d/30d/8w/custom/all)
+- live refresh from `public/data/ost_snapshot.json`
+- live connect to a public Google Sheet (gviz read, no API key)
+- browser-triggered GitHub Actions run (requires PAT with `workflow` scope; stored in browser localStorage only)
 
 ### Build
 ```bash
@@ -89,14 +85,12 @@ Create a Google Sheet (suggested name: `UC_VoC_OST_Master`) with these exact tab
 ### Tab 3: `opportunity_matrix`
 `opp_id | opportunity_title | recurring_problem_summary | blocked_jtbd | channels_present | channel_count | weighted_evidence_score | avg_severity | target_business_metric | estimated_metric_lift | testable_hypothesis | confidence_level | priority_rank_score | latest_evidence_date | sample_quotes_json`
 
-Full details, formulas, and Apps Script: `sheets/SETUP_AND_SCHEMA.md`.
+Details: `sheets/SETUP_AND_SCHEMA.md`.
 
 ---
 
 ## 3) LLM extraction prompt & structured schema (canonical)
 The pipeline maps raw comments into OST nodes (no generic sentiment). Use this schema with OpenAI Structured Outputs or Gemini responseSchema.
-
-**System prompt (summary):** Product Discovery Analyst for Urban Company; extract canonical `recurring_problem`, `blocked_jtbd` ("When I..., I want..., so I can..."), `severity_score` 1-5, `target_metric`, `extracted_quote` (<=150 chars, verbatim), category/stage; mark irrelevant items.
 
 **JSON Schema:**
 ```json
@@ -120,101 +114,128 @@ The pipeline maps raw comments into OST nodes (no generic sentiment). Use this s
 ---
 
 ## 4) Deterministic ranking formula
-$$\text{Priority Score} = (\text{Weighted Evidence} \times 0.35) + (\text{Avg Severity} \times 20 \times 0.30) + (\text{Channel Breadth Bonus} \times 0.20) + (\text{Confidence Multiplier} \times 0.15)$$
+`Priority Score = (Weighted Evidence * 0.35) + (Avg Severity * 20 * 0.30) + (Channel Breadth Bonus * 0.20) + (Confidence Multiplier * 0.15)`
 
 - **Channel Breadth Bonus:** 1 ch = 10, 2 = 30, 3 = 45, 4 = 60
 - **Confidence Multiplier:** High = 100, Medium = 65, Low = 35
 - **Confidence rule:** High if signals >= 4 and channels >= 3; Medium if signals >= 2 and channels >= 2; else Low
-- **Evidence weight per signal:** `severity_score * channel_weight` (Reddit 1.0, YouTube 1.1, App Store 1.2, Internal Docs 1.3)
+- **Evidence weight per signal:** `severity_score * channel_weight` (Reddit 1.0, YouTube 1.1, App Store 1.2, Google Play 1.2, Internal Docs 1.3)
 
 The web app recomputes scores live from `ai_signals` + `raw_voc` for the selected lookback window.
 
 ---
 
-## 5) Ingestion Engine Option A — n8n (importable)
-File: `n8n/voc_ost_pipeline.json`
+## 5) Apify ingestion (sole engine)
 
-**How it works:** Webhook receives `{ "lookback_value": 2, "lookback_unit": "weeks", "sources": [...] }` -> computes cutoff -> fetches public sources (Reddit RSS + App Store RSS JSON) -> filters by `published_at >= cutoff` -> dedupes -> upserts `raw_voc` to Google Sheets -> calls LLM (structured JSON) -> upserts `ai_signals`.
+### Required secrets / config (GitHub Actions or local env)
+**Required for live Apify ingestion**
+- `APIFY_TOKEN` (secret)
+- `VITE_APIFY_TOKEN` or local browser use is **not recommended** for public sites; prefer GitHub Actions secrets
+- `APIFY_ACTOR_REDDIT` (var/secret)
+- `APIFY_ACTOR_YOUTUBE` (var/secret)
+- `APIFY_ACTOR_APPSTORE` (var/secret)
+- `APIFY_ACTOR_GOOGLEPLAY` (var/secret)
 
-**Setup:**
-1. Import `n8n/voc_ost_pipeline.json` into n8n.
-2. Set credentials:
-   - `Google Sheets OAuth2 - UC Discovery` (Google Sheets nodes)
-   - `OpenAI API - UC Discovery` (LLM HTTP node) — or swap to Gemini node.
-3. Set `google_sheet_id` in the Config node (or pass in webhook body).
-4. Activate workflow and POST to the webhook URL.
+**Required for LLM extraction (choose one)**
+- `OPENAI_API_KEY` + `OPENAI_MODEL` (default `gpt-4.1-mini`), OR
+- `GEMINI_API_KEY` + `GEMINI_MODEL` (and set `LLM_PROVIDER=gemini`)
 
-**Example trigger (also generated in the app's “Pipeline Config” modal):**
-```bash
-curl -X POST "https://YOUR_N8N_HOST/webhook/voc-ost-ingest" \
-  -H "Content-Type: application/json" \
-  -d '{"lookback_value":2,"lookback_unit":"weeks","sources":["reddit","youtube","appstore","internal_docs"],"target_product":"Urban Company"}'
-```
+**Required for Google Sheets upsert (runner)**
+- `GOOGLE_SHEET_ID` (secret/var)
+- `GOOGLE_SERVICE_ACCOUNT_JSON` (secret; full JSON content) or local `GOOGLE_SERVICE_ACCOUNT_FILE`
 
-> Note: YouTube and internal-docs ingestion can be added as extra branches (same cutoff + schema). The Apify engine includes YouTube/Play Store/Internal Docs paths out of the box.
+**Required for frontend live sheet read (public mode)**
+- `VITE_GOOGLE_SHEET_ID` or `VITE_GOOGLE_SHEET_URL` (or connect in UI)
+- Sheet must be shared as **Anyone with the link can view** for gviz read
 
----
+**GitHub Actions / browser trigger**
+- Repo Actions enabled
+- Workflow file: `.github/workflows/sync-data.yml`
+- For browser "Run Live Report": GitHub PAT with `workflow` scope (entered in UI, stored only in browser localStorage). Safer option: run from GitHub Actions UI.
 
-## 6) Ingestion Engine Option B — Apify / Node runner
-Files: `apify/scrape_and_enrich.mjs`, `apify/input.example.json`
+**Optional**
+- Apify MCP config (local tooling) - not required for production pipeline
+- `APIFY_MAX_ITEMS_PER_SOURCE` (default 50)
 
-**How it works:** computes cutoff from `lookbackDays` -> fetches Reddit (public JSON), YouTube comments (Apify actor, optional), App Store + Google Play (Apple RSS + Apify actor optional), Internal Docs (`data/internal_docs.json`) -> filters by cutoff -> LLM structured extraction -> upserts to Google Sheets -> writes `public/data/ost_snapshot.json`.
-
-**Setup:**
+### Local run
 ```bash
 cd voc-ost-engine
-npm install apify-client googleapis
+npm install
 export APIFY_TOKEN=...
-export OPENAI_API_KEY=...        # or GEMINI_API_KEY + LLM_PROVIDER=gemini
+export OPENAI_API_KEY=...
 export GOOGLE_SHEET_ID=...
 export GOOGLE_SERVICE_ACCOUNT_FILE=./secrets/service-account.json
+export APIFY_ACTOR_REDDIT=...
+export APIFY_ACTOR_YOUTUBE=...
+export APIFY_ACTOR_APPSTORE=...
+export APIFY_ACTOR_GOOGLEPLAY=...
 node apify/scrape_and_enrich.mjs --config apify/input.example.json
 ```
 
-**Lookback override:**
+### Lookback override
 ```bash
-node apify/scrape_and_enrich.mjs --lookbackDays 14 --sources reddit,appstore,youtube
+node apify/scrape_and_enrich.mjs --lookbackDays 14 --sources reddit,appstore,youtube,googleplay
 ```
 
-**Unified env toggle (for your ops/docs):** `INGESTION_ENGINE=n8n | apify` (use in your scheduler/Makefile/CI to pick the engine).
+The runner:
+1. computes cutoff (`published_at >= cutoff`)
+2. fetches records via Apify Actors (and internal docs JSON)
+3. dedupes
+4. runs structured LLM extraction
+5. upserts `raw_voc`, `ai_signals`, `opportunity_matrix` to Google Sheets
+6. exports `public/data/ost_snapshot.json` and `src/data/ost_snapshot.json`
+
+---
+
+## 6) GitHub Actions sync (scheduled + manual)
+
+Workflow: `.github/workflows/sync-data.yml`
+
+- **Scheduled:** daily cron
+- **Manual:** `workflow_dispatch` inputs
+  - `lookback_days` (default `30`)
+  - `sources` (default `reddit,youtube,appstore,googleplay,internal_docs`)
+  - `target_product` (default `Urban Company`)
+
+The workflow runs the Apify runner and commits updated snapshot files if changed.
 
 ---
 
 ## 7) Connect frontend to live data
-The demo uses the bundled snapshot. For live data:
-- **Option 1 (simple):** rerun the Apify runner to regenerate `public/data/ost_snapshot.json`, commit, redeploy.
-- **Option 2:** publish the snapshot JSON (or a Sheets-export JSON) to a URL and open the app with `?data=<url>`.
-- **Option 3:** extend `sync-data.yml` with credentials to refresh on schedule.
+Supported modes:
+- **Bundled demo snapshot** (default)
+- **Remote snapshot JSON** via `?data=<url>`
+- **Google Sheet live read** (public/view link via gviz) using Connect Sheet panel
+- **Post-run refresh**: after Actions sync commits snapshot, click "Refresh data" (or reload)
 
-Set UI links via env (see `.env.example`):
-- `VITE_N8N_WEBHOOK_URL`
-- `VITE_GOOGLE_SHEET_URL`
+Useful env vars (see `.env.example`):
+- `VITE_GOOGLE_SHEET_URL` / `VITE_GOOGLE_SHEET_ID`
+- `VITE_GITHUB_OWNER` / `VITE_GITHUB_REPO` / `VITE_GITHUB_WORKFLOW`
+- `VITE_APIFY_TOKEN` (optional; avoid on public deployments)
 
 ---
 
 ## 8) Deploy to GitHub Pages (free)
-1. Push this repo to GitHub (repo can be named anything, e.g. `voc-ost-engine`).
-2. In GitHub: **Settings → Pages → Source = GitHub Actions**.
-3. The workflow `.github/workflows/deploy.yml` builds and deploys on push to `main`.
-4. Vite is configured with `base: './'`, so assets work at `https://<username>.github.io/<repo>/`.
-
-Optional repo variables (Settings → Secrets and variables → Actions → Variables):
-- `VITE_N8N_WEBHOOK_URL`
-- `VITE_GOOGLE_SHEET_URL`
+1. Push repo to GitHub.
+2. In GitHub: **Settings -> Pages -> Source = GitHub Actions**.
+3. `.github/workflows/deploy.yml` builds and deploys on push to `main`.
+4. Vite uses `base: './'` for Pages compatibility.
 
 ---
 
-## 9) Suggested demo flow (for recruiters/PMs)
-1. Open the live site.
-2. Use **Time Window** presets/custom days-weeks to see scores recalculate.
-3. Filter by **Metric / Channel / Confidence**.
-4. Click an opportunity to view **evidence quotes, cross-channel breakdown, JTBD, hypothesis**.
-5. Open **Run pipeline / Pipeline Config** to see exact n8n vs Apify payloads for the selected window.
-6. Open the **Google Sheet** to show the 3-tab data layer.
+## 9) Verification steps (live)
+1. **Configure secrets/vars** in GitHub repo settings (Apify + LLM + Google Sheet + service account JSON).
+2. **Run workflow manually** (Actions -> "Sync VoC Data (Apify)" -> Run workflow) with `lookback_days=14`.
+3. Confirm workflow log shows: Apify fetch counts, signal count, Sheets upsert counts, snapshot written.
+4. **Check Google Sheet** tabs (`raw_voc`, `ai_signals`, `opportunity_matrix`) for new/updated rows.
+5. **Check dashboard**: open Pages site, click "Refresh data" and/or "Connect Sheet" -> "Load live data"; confirm last sync/source updates.
+6. **Check visuals**: 2x2 bubble matrix renders, OST tree expands, channel/journey chart shows selected window, evidence drawer opens on click.
+7. **Browser trigger test** (optional): enter PAT (workflow scope) in "Run Live Report" modal and trigger; confirm run appears in Actions.
 
 ---
 
 ## Notes & safety
 - Public data only. Respect platform terms/robots/rate limits.
 - No secrets committed. Use `.env` / GitHub Secrets.
-- Snapshot data in this repo is synthetic-but-realistic for demo use.
+- Browser-side GitHub PAT is stored in localStorage only if you choose to use it; prefer Actions UI for shared demos.
+- Snapshot data in this repo is demo data until a live sync runs.
