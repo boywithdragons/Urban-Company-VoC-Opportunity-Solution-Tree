@@ -1,4 +1,4 @@
-name: Deploy to GitHub Pages
+﻿name: Deploy to GitHub Pages
 
 on:
   push:
@@ -17,9 +17,6 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: voc-ost-engine
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,10 +26,10 @@ jobs:
         with:
           node-version: 20
           cache: npm
-          cache-dependency-path: voc-ost-engine/package-lock.json
+          cache-dependency-path: package-lock.json
 
       - name: Install
-        run: npm install
+        run: npm ci
 
       - name: Build
         run: npm run build
@@ -42,11 +39,13 @@ jobs:
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
+        with:
+          enablement: true
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: voc-ost-engine/dist
+          path: dist
 
   deploy:
     environment:
