@@ -37,6 +37,11 @@ jobs:
           VITE_N8N_WEBHOOK_URL: ${{ vars.VITE_N8N_WEBHOOK_URL }}
           VITE_GOOGLE_SHEET_URL: ${{ vars.VITE_GOOGLE_SHEET_URL }}
 
+      - name: Add Pages fallback files
+        run: |
+          cp dist/index.html dist/404.html
+          touch dist/.nojekyll
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
