@@ -1,8 +1,8 @@
 {
   "meta": {
     "product": "Urban Company",
-    "generated_at": "2026-12-11T23:19:14.855Z",
-    "lookback_window_days": 30,
+    "generated_at": "2026-12-12T00:00:05.470Z",
+    "lookback_window_days": 56,
     "sources": [
       "youtube",
       "appstore",
@@ -18,7 +18,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1839036484",
       "author_hash": "as_2ce2b96bb63e",
       "published_at": "2026-12-10T13:37:48.000Z",
-      "ingested_at": "2026-12-11T23:18:56.482Z",
+      "ingested_at": "2026-12-11T23:59:47.525Z",
       "raw_text": "Missing Jewellery. Very disappointing experience with Urban Company. During the facial service the beautician asked my mother to remove her nose pin (jewellery). She told my mother that she was putting the jewellery aside, but instead, she took it with her. Now, the jewellery is missing and this is a matter of serious concern. What makes this even worse is that despite repeatedly raising the issue, Urban Company has failed to provide any concrete solution. We are only receiving vague responses without any actual action or accountability. We trusted Urban Company with a service at our home and such an incident is completely unacceptable. I expect the company to take this matter seriously. This is a serious breach of customer trust.",
       "service_category": "Salon",
       "journey_stage": "Fulfillment"
@@ -29,7 +29,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1006297650",
       "author_hash": "as_e225e2250573",
       "published_at": "2026-12-10T09:48:33.000Z",
-      "ingested_at": "2026-12-11T23:18:56.482Z",
+      "ingested_at": "2026-12-11T23:59:47.526Z",
       "raw_text": "Nail polish. Please provide some good options for nail polish colour",
       "service_category": "Cleaning",
       "journey_stage": "Discovery"
@@ -40,7 +40,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id954755686",
       "author_hash": "as_02dc0a22ed8e",
       "published_at": "2026-12-10T08:55:40.000Z",
-      "ingested_at": "2026-12-11T23:18:56.482Z",
+      "ingested_at": "2026-12-11T23:59:47.526Z",
       "raw_text": "Bad customer service and bad product. It’s been a year since I bought the product and it’s not working past 2 months. Complaint raised but no satisfactory answer just empty promises which were not full-filled yet. Family is suffering because of this. Waste of money and time.",
       "service_category": "Appliance Repair",
       "journey_stage": "Post-Service"
@@ -51,7 +51,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1444852958",
       "author_hash": "as_590e317df821",
       "published_at": "2026-12-10T08:45:10.000Z",
-      "ingested_at": "2026-12-11T23:18:56.482Z",
+      "ingested_at": "2026-12-11T23:59:47.526Z",
       "raw_text": "You will remember. The best I Have have had so far",
       "service_category": "Cleaning",
       "journey_stage": "Discovery"
@@ -62,7 +62,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1175294859",
       "author_hash": "as_46ce52d73643",
       "published_at": "2026-12-10T06:14:43.000Z",
-      "ingested_at": "2026-12-11T23:18:56.482Z",
+      "ingested_at": "2026-12-11T23:59:47.526Z",
       "raw_text": "pathetic service company. they are just pathetic, had bad exepeice with insta help and also with lock and filter",
       "service_category": "Cleaning",
       "journey_stage": "Discovery"
@@ -73,7 +73,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id747324017",
       "author_hash": "as_618d03f87742",
       "published_at": "2026-12-09T05:14:29.000Z",
-      "ingested_at": "2026-12-11T23:18:56.482Z",
+      "ingested_at": "2026-12-11T23:59:47.526Z",
       "raw_text": "Customers care attitude. The technician was good but the customer care girl was soo rude it made my mind never to use urban company after that",
       "service_category": "Cleaning",
       "journey_stage": "Discovery"
@@ -84,7 +84,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1460652257",
       "author_hash": "as_0d318d44fd59",
       "published_at": "2026-12-09T03:23:19.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.526Z",
       "raw_text": "The Support- Ria. Most useless. Does not understand the issue and keeps giving the same response",
       "service_category": "Cleaning",
       "journey_stage": "Discovery"
@@ -95,7 +95,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1786797775",
       "author_hash": "as_4cd537aadc66",
       "published_at": "2026-12-09T02:45:04.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.526Z",
       "raw_text": "Urban cancellation. My PRE BOOKED and confirmed services got rescheduled and cancelled multiple times better to use other appss in ROHINI DELHI AT LEAST",
       "service_category": "Cleaning",
       "journey_stage": "Booking"
@@ -106,7 +106,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1526266764",
       "author_hash": "as_9b97e5adf90b",
       "published_at": "2026-12-09T02:00:13.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.526Z",
       "raw_text": "Degraded service, higher price. The service keeps on degrading and the add-on prices keeps on introducing. The recent service experience was the peak point to write the comment finally. I got sofa clean a month back and the service guy said it will need higher price, which I agreed and added on the app, but even then the quality of cleaning was not good, the sofa was not much dirty, but cleaning did not removed stains, when asked cleaner he mentioned it will look clean when dry, but then after drying white spots were visible. Posted concern in UC but no response. The sofa was cleaner before cleansing so it’s just waste of time and money now.",
       "service_category": "Cleaning",
       "journey_stage": "Booking"
@@ -117,7 +117,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1467312230",
       "author_hash": "as_6b7df71e2a9b",
       "published_at": "2026-12-08T16:28:16.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.526Z",
       "raw_text": "Bandshell. Banaskantha",
       "service_category": "Cleaning",
       "journey_stage": "Discovery"
@@ -128,7 +128,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id255520310",
       "author_hash": "as_8fb6b065f6be",
       "published_at": "2026-12-08T12:37:46.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.526Z",
       "raw_text": "Usha Devi appreciation Outstanding. Usha is superbly talented and great performer. She’s a lovely worker and enthusiastic to complete the work of high level and high quality performances consistently",
       "service_category": "Cleaning",
       "journey_stage": "Discovery"
@@ -139,7 +139,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1333715503",
       "author_hash": "as_10d087479558",
       "published_at": "2026-12-08T06:21:44.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.526Z",
       "raw_text": "Leg and head massage. Very good",
       "service_category": "Cleaning",
       "journey_stage": "Discovery"
@@ -150,7 +150,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id413074505",
       "author_hash": "as_46a2403c6309",
       "published_at": "2026-12-08T06:17:44.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.526Z",
       "raw_text": "Worse service. I call them for my IFB washing machine dryer issue. The mechanic come and did his job. Replace the part and charge me 2100. He left and I found out in a week that the work was faulty. I called authorised ifb serviceman, he said the replaced part was faulty and change it with new part. Now my machine is working fine. However when raised to urban company customer care, they said they can’t help me anymore as I have already used ifb service. This app deserve 0 star",
       "service_category": "Appliance Repair",
       "journey_stage": "Booking"
@@ -161,7 +161,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1554590277",
       "author_hash": "as_371ddbe07fc7",
       "published_at": "2026-12-07T12:09:18.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.526Z",
       "raw_text": "Prices are a bit higher. Hydra facial,Casmara facial,hair spa,Hair highlight ing should be included and provided",
       "service_category": "Salon",
       "journey_stage": "Booking"
@@ -172,7 +172,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id264138405",
       "author_hash": "as_7c98b216c83e",
       "published_at": "2026-12-07T10:55:37.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.526Z",
       "raw_text": "Surcharge on all days. Surcharge of ₹200 on all days seems illogical and should be avoided",
       "service_category": "Cleaning",
       "journey_stage": "Booking"
@@ -183,7 +183,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1722479540",
       "author_hash": "as_c2ef84cd6b4c",
       "published_at": "2026-12-07T09:05:39.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.526Z",
       "raw_text": "Amazing. Very amazing service",
       "service_category": "Cleaning",
       "journey_stage": "Discovery"
@@ -194,7 +194,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id920595056",
       "author_hash": "as_1e849d965c5f",
       "published_at": "2026-12-07T08:53:57.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.526Z",
       "raw_text": "A call from a professional in Urban Clap is expected as your AI service misguides one completely.. We wasted our money as the services were double and no one guided us.",
       "service_category": "Cleaning",
       "journey_stage": "Discovery"
@@ -205,7 +205,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1999540199",
       "author_hash": "as_8b50f786fbf0",
       "published_at": "2026-12-07T05:43:58.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.526Z",
       "raw_text": "Work Ethic. ⭐⭐⭐⭐⭐ for the service professional, but serious disappointment with Urban Company. This is not the first time I’ve noticed service professionals showing up for work despite being genuinely unwell. They seem scared to take leave because of the reported penalty of losing two days’ salary. Urban Company, these people are human beings, not machines. They are the very people building your business and your empire. Treat them as your assets, not as disposable resources. If someone is genuinely sick, provide paid sick leave. And if verification is a concern, investigate and deduct only the day’s wage if necessary, but penalising them with two days’ salary is deeply unfair. I rarely write complaints, but seeing hardworking women work through fever and illness because they fear losing their wages genuinely disturbed me. Please remember: a company that values its people builds a stronger business. Treat your workforce with dignity.",
       "service_category": "Appliance Repair",
       "journey_stage": "Onboarding"
@@ -216,7 +216,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1640681622",
       "author_hash": "as_867b4c6f431d",
       "published_at": "2026-12-07T05:34:52.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.526Z",
       "raw_text": "Great app for house hold work.. It’s a go to app if you don’t know local vendors and also for salon services. Would recommend it to all.",
       "service_category": "Salon",
       "journey_stage": "Discovery"
@@ -227,7 +227,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1783921496",
       "author_hash": "as_f571beff9739",
       "published_at": "2026-12-07T05:25:24.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.526Z",
       "raw_text": "Appreciate that. Great job highly recommend",
       "service_category": "Cleaning",
       "journey_stage": "Discovery"
@@ -238,7 +238,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1487907902",
       "author_hash": "as_9d4cd52d860f",
       "published_at": "2026-12-07T03:52:32.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.526Z",
       "raw_text": "Excellent. Excellent service and good behavior",
       "service_category": "Cleaning",
       "journey_stage": "Discovery"
@@ -249,7 +249,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1324981340",
       "author_hash": "as_8bf5fac87c4f",
       "published_at": "2026-12-07T03:14:29.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.526Z",
       "raw_text": "Bad Experience. We booked intercity 24 hr before coming. they booked now we have travelled whole night to udaipur airport & when we reached, they cancelled, from last 2 hours no cab frok uber we are able to book from udaipur airport to ahmedabad or other city. They timely donot respond. Uber donot able to connect us , not able to connect or call driver. Worst experience.",
       "service_category": "Appliance Repair",
       "journey_stage": "Booking"
@@ -260,7 +260,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1999258918",
       "author_hash": "as_6e8426266c0f",
       "published_at": "2026-12-06T11:40:26.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.526Z",
       "raw_text": "Good service. Fastest and quality service",
       "service_category": "Cleaning",
       "journey_stage": "Discovery"
@@ -271,7 +271,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1589585656",
       "author_hash": "as_7c7d7be2dda9",
       "published_at": "2026-12-06T10:46:23.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.526Z",
       "raw_text": "Pathetic performance. Never solved problems, pleaded for 5 star rating. 1. Came for AC cleaning. Mislead me into believing that the AC needs to be charged. Charged extra 1000/-. After he did what he did, I realised he fooled me. Then, pleaded to give 5 star rating. Not to hurt him, I gave. 2. Washing machine repair: the guy came opened the rear panel and told to replace the machine because spares are not available. When I insisted that I want repair and can wait, he kept on insisting that the machine needs to be replaced! Finally pleaded for 5 star rating and to close the ticket. This group is good only for menial tasks and not for any serious repairs. Stay away.",
       "service_category": "Cleaning",
       "journey_stage": "Booking"
@@ -282,7 +282,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id391430616",
       "author_hash": "as_666258de8df5",
       "published_at": "2026-12-06T10:21:22.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.526Z",
       "raw_text": "Used to be great, has turned into overpriced slop.. At some point in time, UC used to be a reliable app. You could get actual professionals who knew what they were doing. There was always a premium versus what you had to pay hiring local people — but it was worth it in the past. Now, it has become an ordering service for unreliable, completely unprofessional workers whose only purpose is to cheat you out of your hard earned money. Please do book a service if you want to spend a thousand bucks without having to show anything for it.",
       "service_category": "Appliance Repair",
       "journey_stage": "Booking"
@@ -293,7 +293,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1726234852",
       "author_hash": "as_8f22ccc47672",
       "published_at": "2026-12-06T09:47:03.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.526Z",
       "raw_text": "Service. Excellent",
       "service_category": "Cleaning",
       "journey_stage": "Discovery"
@@ -304,7 +304,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id429993559",
       "author_hash": "as_2fb3cc07aad0",
       "published_at": "2026-12-06T08:56:52.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.526Z",
       "raw_text": "Incomplete selection choice. Unable get complete service",
       "service_category": "Cleaning",
       "journey_stage": "Discovery"
@@ -315,7 +315,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1380545554",
       "author_hash": "as_96adca6911a8",
       "published_at": "2026-12-06T07:30:55.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.526Z",
       "raw_text": "Extremely disappointing – Prepaid service, zero delivery, zero accountability. My experience with Urban Company has been extremely frustrating. I purchased a two-month weekly Bathroom Cleaning subscription for ₹5,568, paying the entire amount upfront. However, I didn’t receive even a single service despite multiple scheduled appointments. On my first scheduled service day, the assigned professional failed to show up. Customer support rescheduled the booking, but the second professional also cancelled. Even after escalating the issue publicly on LinkedIn, Urban Company’s support team contacted me, rescheduled the service and specifically assured me over the phone that it would not be cancelled again. But the professional cancelled AGAIN! After repeated cancellations, wasted time and broken assurances, I was left with no option but to cancel the subscription without receiving even a single service. As compensation, Urban Company offered just 150 UC credits with a validity of three months against my ₹5,568 subscription. To make matters worse, I am also a Premium member of Urban Company. Despite this terrible experience, the company refused to refund my Premium membership fee. They also refused my request for a formal apology. This is not even my first experience of this kind. A few months ago, I booked InstaHelp in the morning because I needed household assistance that same day. The professional cancelled in the evening, and the app simply suggested rescheduling for the next day. What is the point of booking a same-day service if Urban Company cannot honour it? Collecting full payment upfront, repeatedly cancelling confirmed services, making assurances that are not honoured, and then refusing reasonable accountability is unacceptable. Urban Company needs to understand that customers pay for convenience, reliability and their valuable time – not endless rescheduling and disappointing customer support. I would strongly advise customers to think twice before purchasing ex",
       "service_category": "Cleaning",
       "journey_stage": "Booking"
@@ -326,7 +326,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1786421486",
       "author_hash": "as_807dcf09847b",
       "published_at": "2026-12-06T07:15:40.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.527Z",
       "raw_text": "Customer. Excellent service by her and all work got completed",
       "service_category": "Cleaning",
       "journey_stage": "Discovery"
@@ -337,7 +337,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1518152680",
       "author_hash": "as_aed6b218bf62",
       "published_at": "2026-12-06T06:21:20.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.527Z",
       "raw_text": "Worst app and company. I requested for changing the Filter and they changed it and they steal regulator of the filter and when I asked to return it. They are denying to return it.",
       "service_category": "Cleaning",
       "journey_stage": "Discovery"
@@ -348,7 +348,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1155240792",
       "author_hash": "as_03abe9983380",
       "published_at": "2026-12-06T06:19:55.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.527Z",
       "raw_text": "Service duration. I Had booked Package of 3 services of 1 hour each & paid 282/- But when I booked for 1 hour service I was surprised to note that my service was booked for ONLY 45 Minutes. Your system is very confusing. Can you tell me now how much balance service is credit in my account",
       "service_category": "Appliance Repair",
       "journey_stage": "Booking"
@@ -359,7 +359,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1999158337",
       "author_hash": "as_53495789990a",
       "published_at": "2026-12-06T05:35:42.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.527Z",
       "raw_text": "Complete nonsense App and Compnay both .. This app is completely disappointing and makes no sense. You repeatedly explain that the actual water reading is 220, but the AI keeps insisting that the app is showing 90 and that the water is good for health. The bigger concern is that once you purchase the product, you are left dealing only with AI. There is no proper human support or meaningful response to customer concerns. I would strongly advise everyone not to buy this product. They simply don’t listen to what customers are saying. It is a one-way communication system where the app’s AI has the final word, regardless of the actual issue being reported.",
       "service_category": "Appliance Repair",
       "journey_stage": "Post-Service"
@@ -370,7 +370,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1832161393",
       "author_hash": "as_6e6a4f396284",
       "published_at": "2026-12-06T02:45:11.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.527Z",
       "raw_text": "Platform fee. For the instamaid service, why are you charging platform fee multiple times even when service is booked at once in a pack? While showing in the home screen discounts on pack is shown but it’s mostly cosmetic as in the cart you are adding back the platform fee",
       "service_category": "Appliance Repair",
       "journey_stage": "Booking"
@@ -381,7 +381,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id504401791",
       "author_hash": "as_0dd4b6dcda81",
       "published_at": "2026-12-06T02:35:12.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.527Z",
       "raw_text": "Performance of Urban Company going down. I am a regular customer of Urban Company but recently what I am observing is that the company is exploiting its service professionals by introducing service within 59 mins, etc service and not only this Pay after service option has been disabled. If the company looks after welfare of its service professional only then they will be able to provide outstanding service to their customers, otherwise ultimately customer base will shrink to zero.",
       "service_category": "Appliance Repair",
       "journey_stage": "Discovery"
@@ -392,7 +392,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1456483474",
       "author_hash": "as_78698046a8aa",
       "published_at": "2026-12-05T14:11:26.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.527Z",
       "raw_text": "Chor company koi discount nhi deti. Chor company koi discount nhi deti",
       "service_category": "Cleaning",
       "journey_stage": "Discovery"
@@ -403,7 +403,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1471752394",
       "author_hash": "as_0edab5ad621b",
       "published_at": "2026-12-05T12:58:48.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.527Z",
       "raw_text": "Total cleaning found satisfactory. Very good",
       "service_category": "Cleaning",
       "journey_stage": "Discovery"
@@ -414,7 +414,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1353856502",
       "author_hash": "as_9f84c634e05c",
       "published_at": "2026-12-05T10:53:51.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.527Z",
       "raw_text": "Cacroch control. Good",
       "service_category": "Appliance Repair",
       "journey_stage": "Discovery"
@@ -425,7 +425,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id583020329",
       "author_hash": "as_1d92fa2a36ac",
       "published_at": "2026-12-05T10:17:06.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.527Z",
       "raw_text": "Help. She came in time & did the work to my satisfaction.",
       "service_category": "Appliance Repair",
       "journey_stage": "Discovery"
@@ -436,7 +436,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1537750366",
       "author_hash": "as_373117a1fb06",
       "published_at": "2026-12-05T10:03:17.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.527Z",
       "raw_text": "Glitch. Such an irritating app .. The app always shows wrong address when booking address is different. And then they dont even pay full refund.. what do they want me to go at wrong address and get the massage done .",
       "service_category": "Cleaning",
       "journey_stage": "Booking"
@@ -447,7 +447,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1944118110",
       "author_hash": "as_1d1698bdd119",
       "published_at": "2026-12-05T08:50:53.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.527Z",
       "raw_text": "Always top notch services for any category. Urban company is the best, maybe little more transparency in AC category will help build the trust further",
       "service_category": "Appliance Repair",
       "journey_stage": "Discovery"
@@ -458,7 +458,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1712885327",
       "author_hash": "as_f60d27a07f34",
       "published_at": "2026-12-05T08:37:38.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.527Z",
       "raw_text": "Very quality professional service. Everything was done like a professional, great work, also gave tips for aftercare.",
       "service_category": "Cleaning",
       "journey_stage": "Discovery"
@@ -469,7 +469,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id193805350",
       "author_hash": "as_553319d57178",
       "published_at": "2026-12-05T08:32:39.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.527Z",
       "raw_text": "Very well done. Vandana knows her job well.",
       "service_category": "Cleaning",
       "journey_stage": "Discovery"
@@ -480,7 +480,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id744162897",
       "author_hash": "as_352d48feab34",
       "published_at": "2026-12-05T08:14:35.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.527Z",
       "raw_text": "Hidden charges. very bad at the time of booking you show particular amount and when we confirm you show us increased total amount why this hide and seek game with the customer supposing if other charges are there like govt taxes you should show them the total amount before customer pays the amount, why don’t you be fair in your business and which is highly objectionable",
       "service_category": "Cleaning",
       "journey_stage": "Booking"
@@ -491,7 +491,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id876535268",
       "author_hash": "as_fb8deaa323d1",
       "published_at": "2026-12-04T10:10:43.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.527Z",
       "raw_text": "Mrs Ragini Sinha. Excellent",
       "service_category": "Cleaning",
       "journey_stage": "Discovery"
@@ -502,7 +502,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id796688534",
       "author_hash": "as_95beef59ce26",
       "published_at": "2026-12-04T09:59:04.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.527Z",
       "raw_text": "Regarding helping assistant. In TV installations a guy need a other support I think you guys should send two people for such specific works because we can’t provide assistant to your service man for tv and AC installation..",
       "service_category": "Appliance Repair",
       "journey_stage": "Discovery"
@@ -513,7 +513,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1387082925",
       "author_hash": "as_cae99c7cb826",
       "published_at": "2026-12-04T09:51:41.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.527Z",
       "raw_text": "Urban Company Services. Urban Company has made managing everyday home upkeep so much easier and more reliable. Whether I’ve booked help for sweeping and mopping, quick electrical fixes, light carpentry, or washing machine repairs, the process has been smooth and convenient. Having dependable home services available under one roof saves a lot of time and stress, and it’s reassuring to have a platform I can turn to whenever small household tasks or repairs pop up",
       "service_category": "Appliance Repair",
       "journey_stage": "Booking"
@@ -524,7 +524,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1513731557",
       "author_hash": "as_78ed4342e285",
       "published_at": "2026-12-04T05:48:30.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.527Z",
       "raw_text": "Tap service. Very good service",
       "service_category": "Plumbing",
       "journey_stage": "Discovery"
@@ -535,7 +535,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id675407487",
       "author_hash": "as_021970a0977c",
       "published_at": "2026-12-04T05:42:59.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.527Z",
       "raw_text": "Please add Cash on delivery option.. Please add cash on delivery option.",
       "service_category": "Cleaning",
       "journey_stage": "Discovery"
@@ -546,7 +546,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id844043158",
       "author_hash": "as_00890f3a9bf9",
       "published_at": "2026-12-04T03:58:19.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.527Z",
       "raw_text": "Bathroom cleaning. I was in office, could not see his work he asked me to give the good feedback, after seeing the work it was worst job by urban , it was same like before just sprayed water & he left it’s really worst cleaning",
       "service_category": "Cleaning",
       "journey_stage": "Discovery"
@@ -557,7 +557,7 @@
       "source_url": "https://itunes.apple.com/in/reviews/id1933462991",
       "author_hash": "as_defb975ecfb0",
       "published_at": "2026-12-04T03:45:36.000Z",
-      "ingested_at": "2026-12-11T23:18:56.483Z",
+      "ingested_at": "2026-12-11T23:59:47.527Z",
       "raw_text": "I don’t understand Hindi. There is no way to change the AI language speaking on phone call. It’s frustrating",
       "service_category": "Cleaning",
       "journey_stage": "Discovery"
