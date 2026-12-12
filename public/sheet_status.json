@@ -4,15 +4,19 @@
   "tabs": {
     "raw_voc": {
       "loaded": true,
-      "rows": 49
+      "rows": 50
     },
     "ai_signals": {
-      "loaded": true,
-      "rows": 49
+      "loaded": false,
+      "rows": 50,
+      "status": 429,
+      "message": "Quota exceeded for quota metric 'Write requests' and limit 'Write requests per minute per user' of service 'sheets.googleapis.com' for consumer 'project_number:159147403033'."
     },
     "opportunity_matrix": {
-      "loaded": true,
-      "rows": 5
+      "loaded": false,
+      "rows": 4,
+      "status": 429,
+      "message": "Quota exceeded for quota metric 'Write requests' and limit 'Write requests per minute per user' of service 'sheets.googleapis.com' for consumer 'project_number:159147403033'."
     }
   }
 }
