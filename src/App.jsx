@@ -56,7 +56,10 @@ export default function App() {
   const [showSheetPanel, setShowSheetPanel] = useState(false);
   const [loadingSheet, setLoadingSheet] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [dataSource, setDataSource] = useState(() => localStorage.getItem('voc_data_source') || 'demo');
+  const [dataSource, setDataSource] = useState(() => {
+    const saved = localStorage.getItem('voc_data_source');
+    return saved === 'snapshot' || saved === 'snapshot_url' ? saved : 'demo';
+  });
   const [lastSync, setLastSync] = useState(() => localStorage.getItem('voc_last_sync') || '');
   const [runStatus, setRunStatus] = useState(null);
   const [sheetStatus, setSheetStatus] = useState(null);
@@ -276,7 +279,7 @@ export default function App() {
     setDataError(null);
     // If sheet is connected, prefer sheet; else try public snapshot JSON (cache-busted)
     const savedId = localStorage.getItem('voc_sheet_id');
-    if (dataSource === 'sheet' && savedId) {
+    if (dataSource === 'sheet' && savedId && envSheetId) {
       await loadFromGoogleSheet({ silent: false });
       setRefreshing(false);
       return;
