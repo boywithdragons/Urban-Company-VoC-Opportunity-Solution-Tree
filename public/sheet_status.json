@@ -1,6 +1,24 @@
 {
-  "configured": false,
-  "googleSheetId": "missing",
-  "tabs": {},
-  "error": "GOOGLE_SHEET_ID is missing"
+  "configured": true,
+  "googleSheetId": "configured",
+  "tabs": {
+    "raw_voc": {
+      "loaded": false,
+      "rows": 494,
+      "status": 429,
+      "message": "Quota exceeded for quota metric 'Write requests' and limit 'Write requests per minute per user' of service 'sheets.googleapis.com' for consumer 'project_number:159147403033'."
+    },
+    "ai_signals": {
+      "loaded": false,
+      "rows": 494,
+      "status": 429,
+      "message": "Quota exceeded for quota metric 'Write requests' and limit 'Write requests per minute per user' of service 'sheets.googleapis.com' for consumer 'project_number:159147403033'."
+    },
+    "opportunity_matrix": {
+      "loaded": false,
+      "rows": 6,
+      "status": 429,
+      "message": "Quota exceeded for quota metric 'Write requests' and limit 'Write requests per minute per user' of service 'sheets.googleapis.com' for consumer 'project_number:159147403033'."
+    }
+  }
 }

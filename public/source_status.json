@@ -1,14 +1,22 @@
 {
-  "generated_at": "2026-12-12T01:39:00.721Z",
-  "lookbackDays": 365,
+  "generated_at": "2026-12-12T02:11:15.976Z",
+  "lookbackDays": 56,
   "sources": {
+    "YouTube": {
+      "requested": true,
+      "rows": 0
+    },
     "App Store": {
       "requested": true,
       "rows": 494
     },
     "Google Play": {
       "requested": true,
-      "rows": 380
+      "rows": 0
+    },
+    "Internal Docs": {
+      "requested": true,
+      "rows": 0
     }
   }
 }
