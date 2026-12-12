@@ -1,6 +1,11 @@
 name: Sync VoC Data Snapshot (Apify)
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'apify/**'
+      - '.github/workflows/sync-data.yml'
   workflow_dispatch:
     inputs:
       lookback_days:
