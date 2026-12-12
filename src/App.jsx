@@ -49,8 +49,9 @@ export default function App() {
   const [activeView, setActiveView] = useState('matrix'); // matrix | tree | breakdown
 
   const envSheetUrl = (import.meta.env.VITE_GOOGLE_SHEET_URL || '').trim();
+  const envSheetId = (import.meta.env.VITE_GOOGLE_SHEET_ID || '').trim();
   const [sheetUrl, setSheetUrl] = useState(() => envSheetUrl || localStorage.getItem('voc_sheet_url') || '');
-  const [sheetIdDraft, setSheetIdDraft] = useState(() => localStorage.getItem('voc_sheet_id') || (import.meta.env.VITE_GOOGLE_SHEET_ID || ''));
+  const [sheetIdDraft, setSheetIdDraft] = useState(() => localStorage.getItem('voc_sheet_id') || envSheetId);
   const [sheetDraft, setSheetDraft] = useState('');
   const [showSheetPanel, setShowSheetPanel] = useState(false);
   const [loadingSheet, setLoadingSheet] = useState(false);
@@ -150,8 +151,8 @@ export default function App() {
     }).filter(row => Object.values(row).some(v => String(v).trim() !== ''));
   };
 
-  const loadFromGoogleSheet = async ({ silent = false } = {}) => {
-    const id = extractSheetId(sheetIdDraft) || extractSheetId(sheetUrl);
+  const loadFromGoogleSheet = async ({ silent = false, sheetId = '' } = {}) => {
+    const id = extractSheetId(sheetId) || extractSheetId(sheetIdDraft) || extractSheetId(sheetUrl);
     if (!id) {
       setDataError('Enter a Google Sheet URL or Sheet ID, then click "Load live data".');
       setShowSheetPanel(true);
@@ -248,8 +249,11 @@ export default function App() {
   useEffect(() => {
     const savedId = localStorage.getItem('voc_sheet_id');
     const savedSource = localStorage.getItem('voc_data_source');
-    if (savedId && savedSource === 'sheet' && !new URL(window.location.href).searchParams.get('data')) {
-      loadFromGoogleSheet({ silent: true });
+    const configuredId = envSheetId || extractSheetId(envSheetUrl);
+    const autoId = configuredId || (savedSource === 'sheet' ? savedId : '');
+    if (autoId && !new URL(window.location.href).searchParams.get('data')) {
+      if (configuredId) setSheetIdDraft(configuredId);
+      loadFromGoogleSheet({ silent: true, sheetId: autoId });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

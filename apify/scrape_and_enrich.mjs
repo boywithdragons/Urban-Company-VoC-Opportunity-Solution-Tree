@@ -259,6 +259,36 @@ async function extractOpenAI(user) {
   return JSON.parse(data.choices[0].message.content);
 }
 
+function fallbackSignal(record) {
+  const text = String(record.raw_text || '').toLowerCase();
+  let recurringProblem = 'General service booking friction';
+  let blockedJtbd = 'When I book a service, I want a reliable and transparent experience, so I can complete the job without avoidable friction.';
+  let targetMetric = 'Activation';
+  let severity = 3;
+  if (/price|cost|fee|tax|charge|expensive/.test(text)) {
+    recurringProblem = 'Final price is unclear before checkout'; targetMetric = 'Onboarding Churn'; severity = 4;
+  } else if (/slot|availability|available|professional|partner|assigned/.test(text)) {
+    recurringProblem = 'Service slot or professional availability is unreliable'; targetMetric = 'Activation'; severity = 4;
+  } else if (/late|delay|eta|tracking|no show|arriv/.test(text)) {
+    recurringProblem = 'Visit timing and arrival updates are unclear'; targetMetric = 'Cancellation Rate'; severity = 4;
+  } else if (/cancel|refund|warranty|support|complaint/.test(text)) {
+    recurringProblem = 'Post-service resolution and recovery are difficult'; targetMetric = 'Repeat Booking'; severity = 4;
+  } else if (/login|otp|signup|onboarding/.test(text)) {
+    recurringProblem = 'Account onboarding has avoidable friction'; targetMetric = 'Activation'; severity = 3;
+  }
+  const quote = String(record.raw_text || '').replace(/\s+/g, ' ').trim().slice(0, 150);
+  return {
+    is_relevant: true,
+    recurring_problem: recurringProblem,
+    blocked_jtbd: blockedJtbd,
+    severity_score: severity,
+    target_metric: targetMetric,
+    extracted_quote: quote,
+    service_category: record.service_category,
+    journey_stage: record.journey_stage
+  };
+}
+
 async function extractGemini(user) {
   const key = process.env.GEMINI_API_KEY; if (!key) throw new Error('GEMINI_API_KEY missing');
   const model = process.env.GEMINI_MODEL || 'gemini-2.0-flash';
@@ -399,7 +429,31 @@ async function main() {
       r.service_category = s.service_category || r.service_category;
       r.journey_stage = s.journey_stage || r.journey_stage;
       r.source_channel = channel;
-    } catch (e) { console.warn('LLM extract failed', r.voc_id, e.message); }
+    } catch (e) {
+      console.warn('LLM extract failed; using deterministic fallback', r.voc_id, e.message);
+      const s = fallbackSignal(r);
+      const severity = Math.max(1, Math.min(5, Number(s.severity_score || 3)));
+      const channel = normChannel(r.source_channel);
+      const cw = channel === 'YouTube' ? 1.1 : (channel === 'App Store' || channel === 'Google Play') ? 1.2 : 1.3;
+      signals.push({
+        signal_id: `sig-${r.voc_id}`,
+        voc_id: r.voc_id,
+        recurring_problem: s.recurring_problem,
+        blocked_jtbd: s.blocked_jtbd,
+        severity_score: severity,
+        channel_weight: cw,
+        evidence_weight: +(severity * cw).toFixed(2),
+        target_metric: s.target_metric,
+        extracted_quote: s.extracted_quote,
+        is_relevant: true,
+        service_category: s.service_category || r.service_category,
+        journey_stage: s.journey_stage || r.journey_stage,
+        processed_at: new Date().toISOString()
+      });
+      r.service_category = s.service_category || r.service_category;
+      r.journey_stage = s.journey_stage || r.journey_stage;
+      r.source_channel = channel;
+    }
     await sleep(250);
   }
   console.log(`[llm] ${signals.length} signals`);
