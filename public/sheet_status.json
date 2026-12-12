@@ -1,0 +1,18 @@
+{
+  "configured": true,
+  "googleSheetId": "configured",
+  "tabs": {
+    "raw_voc": {
+      "loaded": true,
+      "rows": 49
+    },
+    "ai_signals": {
+      "loaded": true,
+      "rows": 49
+    },
+    "opportunity_matrix": {
+      "loaded": true,
+      "rows": 5
+    }
+  }
+}
