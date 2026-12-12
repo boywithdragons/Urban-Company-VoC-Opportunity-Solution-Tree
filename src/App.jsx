@@ -262,9 +262,8 @@ export default function App() {
   // Auto-load from saved Google Sheet (if user previously connected one)
   useEffect(() => {
     const savedId = localStorage.getItem('voc_sheet_id');
-    const savedSource = localStorage.getItem('voc_data_source');
     const configuredId = envSheetId || extractSheetId(envSheetUrl);
-    const autoId = configuredId || (savedSource === 'sheet' ? savedId : '');
+    const autoId = configuredId || '';
     if (autoId && !new URL(window.location.href).searchParams.get('data')) {
       if (configuredId) setSheetIdDraft(configuredId);
       loadFromGoogleSheet({ silent: true, sheetId: autoId });
