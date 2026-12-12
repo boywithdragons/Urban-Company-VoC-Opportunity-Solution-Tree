@@ -60,8 +60,13 @@ export default function App() {
   const [lastSync, setLastSync] = useState(() => localStorage.getItem('voc_last_sync') || '');
   const [runStatus, setRunStatus] = useState(null);
   const [sheetStatus, setSheetStatus] = useState(null);
+  const [sourceStatus, setSourceStatus] = useState(null);
 
   useEffect(() => {
+    fetch(`./source_status.json?ts=${Date.now()}`, { cache: 'no-store' })
+      .then((response) => response.ok ? response.json() : null)
+      .then((status) => { if (status) setSourceStatus(status); })
+      .catch(() => {});
     fetch(`./sheet_status.json?ts=${Date.now()}`, { cache: 'no-store' })
       .then((response) => response.ok ? response.json() : null)
       .then((status) => { if (status) setSheetStatus(status); })
@@ -420,6 +425,16 @@ export default function App() {
               <span>Data source: <span className="font-medium text-slate-800">{dataSource}</span></span>
               <span>Lookback: <span className="font-medium text-slate-800">{lookbackDays === 'all' ? 'All' : `${lookbackDays} days`}</span></span>
             </div>
+            {sourceStatus?.sources && (
+              <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2 animate-fade-in">
+                {Object.entries(sourceStatus.sources).map(([source, result]) => (
+                  <div key={source} className={`rounded-lg border px-2.5 py-2 text-xs ${result.rows > 0 ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-amber-200 bg-amber-50 text-amber-800'}`}>
+                    <div className="font-semibold">{source}</div>
+                    <div className="mt-0.5">{result.rows} records / {sourceStatus.lookbackDays || 365} days</div>
+                  </div>
+                ))}
+              </div>
+            )}
             {runStatus && (
               <div className={`mt-2 text-xs rounded-lg px-3 py-2 border ${runStatus.state === 'ok' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : runStatus.state === 'running' || runStatus.state === 'loading' ? 'bg-amber-50 border-amber-200 text-amber-800' : runStatus.state === 'error' ? 'bg-rose-50 border-rose-200 text-rose-700' : 'bg-slate-50 border-slate-200 text-slate-700'}`}>
                 {runStatus.message} {runStatus.url && <a className="underline ml-1" href={runStatus.url} target="_blank" rel="noreferrer">Open run</a>}
