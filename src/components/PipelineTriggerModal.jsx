@@ -11,8 +11,8 @@ export default function PipelineTriggerModal({ lookbackDays, filters, onClose })
   const [status, setStatus] = useState(null);
   const [runUrl, setRunUrl] = useState('');
 
-  const lookbackValue = filters.preset === 'custom' ? Math.max(1, Number(filters.customValue || 1)) : (filters.preset === '8w' ? 8 : (lookbackDays === 'all' ? 60 : lookbackDays));
-  const lookbackUnit = filters.preset === 'custom' ? filters.customUnit : (filters.preset === '8w' ? 'weeks' : 'days');
+  const lookbackValue = filters.preset === 'custom' ? Math.max(1, Number(filters.customValue || 1)) : (filters.preset === '8w' ? 8 : (filters.preset === '1y' ? 365 : (lookbackDays === 'all' ? 365 : lookbackDays)));
+  const lookbackUnit = filters.preset === 'custom' ? filters.customUnit : (filters.preset === '8w' ? 'weeks' : (filters.preset === '1y' ? 'days' : 'days'));
   const days = lookbackUnit === 'weeks' ? lookbackValue * 7 : lookbackValue;
   const sources = ['youtube', 'appstore', 'googleplay', 'internal_docs'];
 

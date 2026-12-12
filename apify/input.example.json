@@ -1,7 +1,7 @@
 {
-  "lookbackDays": 14,
+  "lookbackDays": 365,
   "lookback_unit": "days",
-  "lookback_value": 14,
+  "lookback_value": 365,
   "sources": [
     "youtube",
     "appstore",
@@ -12,7 +12,7 @@
   "target_product": "Urban Company",
   "googleSheetId": "YOUR_GOOGLE_SHEET_ID",
   "googleServiceAccountFile": "./secrets/service-account.json",
-  "maxItemsPerSource": 50,
+  "maxItemsPerSource": 500,
   "llmProvider": "openai",
   "actorIds": {
     "youtube": "streamers/youtube-comments-scraper",

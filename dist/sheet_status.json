@@ -1,0 +1,6 @@
+{
+  "configured": false,
+  "googleSheetId": "missing",
+  "tabs": {},
+  "error": "GOOGLE_SHEET_ID is missing"
+}

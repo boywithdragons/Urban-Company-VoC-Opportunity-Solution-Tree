@@ -7,6 +7,7 @@ const PRESETS = [
   { id: '14d', label: 'Last 14 Days' },
   { id: '30d', label: 'Last 30 Days' },
   { id: '8w', label: 'Last 8 Weeks' },
+  { id: '1y', label: 'Last 1 Year' },
   { id: 'all', label: 'All Time' },
   { id: 'custom', label: 'Custom' }
 ];

@@ -11,7 +11,7 @@ on:
       lookback_days:
         description: 'Lookback window in days'
         required: false
-        default: '14'
+        default: '365'
       sources:
         description: 'Comma-separated sources: youtube,appstore,googleplay,internal_docs'
         required: false
@@ -79,7 +79,7 @@ jobs:
         run: |
           if [ -n "$GOOGLE_SERVICE_ACCOUNT_JSON" ]; then echo "$GOOGLE_SERVICE_ACCOUNT_JSON" > ./service-account.json; fi
           node apify/scrape_and_enrich.mjs \
-            --lookbackDays "${{ github.event.inputs.lookback_days || '14' }}" \
+            --lookbackDays "${{ github.event.inputs.lookback_days || '365' }}" \
             --sources "${{ github.event.inputs.sources || 'youtube,appstore,googleplay,internal_docs' }}" \
             --target_product "${{ github.event.inputs.target_product || 'Urban Company' }}" \
             --config apify/input.example.json
@@ -98,6 +98,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add public/data/ost_snapshot.json public/sheet_status.json src/data/ost_snapshot.json || true
+          git add public/data/ost_snapshot.json public/sheet_status.json public/source_status.json src/data/ost_snapshot.json || true
           git diff --cached --quiet || git commit -m "chore: refresh VoC OST snapshot (Apify)"
           git push

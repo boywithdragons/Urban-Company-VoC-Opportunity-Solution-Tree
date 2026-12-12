@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "apify-client": "^3.0.0",
+    "google-play-scraper": "10.1.4",
     "googleapis": "^191.0.0",
     "lucide-react": "^0.468.0",
     "react": "^19.0.0",

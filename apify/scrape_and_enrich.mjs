@@ -22,6 +22,7 @@ import crypto from 'node:crypto';
 import process from 'node:process';
 import { ApifyClient } from 'apify-client';
 import { google } from 'googleapis';
+import gplay from 'google-play-scraper';
 
 const args = parseArgs(process.argv.slice(2));
 const configPath = args.config || 'apify/input.example.json';
@@ -32,7 +33,7 @@ const cfg = {
   product: args.target_product || fileCfg.product || 'Urban Company',
   googleSheetId: args.googleSheetId || process.env.GOOGLE_SHEET_ID || (fileCfg.googleSheetId !== 'YOUR_GOOGLE_SHEET_ID' ? fileCfg.googleSheetId : undefined),
   googleServiceAccountFile: process.env.GOOGLE_SERVICE_ACCOUNT_FILE || fileCfg.googleServiceAccountFile || './secrets/service-account.json',
-  maxItemsPerSource: num(fileCfg.maxItemsPerSource || 50, 50),
+  maxItemsPerSource: num(fileCfg.maxItemsPerSource || 500, 500),
   youtube: fileCfg.youtube || { queries: ['Urban Company review India', 'Urban Company app booking problem'], maxCommentsPerVideo: 50 },
   appstore: fileCfg.appstore || { googlePlayAppId: 'com.urbanclap.urbanclap', appleAppId: '1032480595', country: 'in' },
   llmProvider: (process.env.LLM_PROVIDER || fileCfg.llmProvider || 'openai').toLowerCase(),
@@ -53,7 +54,7 @@ function num(v, fallback) { const n = Number(v); return Number.isFinite(n) && n 
 function sha(s) { return crypto.createHash('sha1').update(String(s)).digest('hex').slice(0, 12); }
 function iso(d) { const dt = new Date(d); return isNaN(dt) ? null : dt.toISOString(); }
 function withinLookback(d) { const dt = new Date(d); return !isNaN(dt.getTime()) && dt >= cutoff && dt <= lookbackLimit; }
-function normChannel(v) { const s = String(v || '').toLowerCase(); if (s.includes('google') && s.includes('play')) return 'Google Play'; if (s.includes('app store') || s === 'appstore') return 'App Store'; if (s.includes('youtube')) return 'YouTube'; if (s.includes('internal')) return 'Internal Docs'; return v || 'Internal Docs'; }
+function normChannel(v) { const s = String(v || '').trim().toLowerCase(); if (s.includes('google') && s.includes('play')) return 'Google Play'; if (s.includes('app store') || s === 'appstore' || s === 'apple' || s === 'itunes' || s === 'ios') return 'App Store'; if (s.includes('youtube')) return 'YouTube'; if (s.includes('internal')) return 'Internal Docs'; return v || 'Internal Docs'; }
 function guessCategory(t) { t = (t || '').toLowerCase(); if (/salon|hair|facial|wax|beaut|makeup/.test(t)) return 'Salon'; if (/clean|sofa|bathroom|kitchen|pest/.test(t)) return 'Cleaning'; if (/ac|appliance|electric|fan|geyser|repair|fridge|washing|microwave|ro\b/.test(t)) return 'Appliance Repair'; if (/plumb|leak|tap|pipe/.test(t)) return 'Plumbing'; if (/paint/.test(t)) return 'Painting'; return 'Cleaning'; }
 function guessStage(t) { t = (t || '').toLowerCase(); if (/book|slot|checkout|payment|price|charge|cart/.test(t)) return 'Booking'; if (/onboard|login|otp|coupon|first time|signup/.test(t)) return 'Onboarding'; if (/late|no show|professional came|during|delay|tracking|arrive|reschedul/.test(t)) return 'Fulfillment'; if (/refund|warranty|again|repeat|support after|invoice|complain/.test(t)) return 'Post-Service'; return 'Discovery'; }
 function cleanText(v) { return String(v || '').replace(/\s+/g, ' ').trim(); }
@@ -134,7 +135,7 @@ async function fetchAppStoreApple() {
     } catch (e) { console.warn('[appstore] Apify actor failed, falling back to Apple RSS:', e.message); }
   }
 
-  for (let page = 1; page <= 5; page++) {
+  for (let page = 1; page <= 20; page++) {
     const url = `https://itunes.apple.com/in/rss/customerreviews/page=${page}/id=${appId}/sortby=mostrecent/json`;
     try {
       const res = await fetch(url); if (!res.ok) continue;
@@ -164,10 +165,34 @@ async function fetchAppStoreApple() {
 
 async function fetchGooglePlay() {
   const out = [];
-  if (!apify || !cfg.appstore.googlePlayAppId) {
+  if (!cfg.appstore.googlePlayAppId) {
     console.warn('[googleplay] APIFY_TOKEN or googlePlayAppId missing; skipping.');
     return out;
   }
+  if (!apify) {
+    try {
+      const result = await gplay.reviews({ appId: cfg.appstore.googlePlayAppId, lang: 'en', country: cfg.appstore.country || 'in', sort: gplay.sort.NEWEST, num: cfg.maxItemsPerSource });
+      for (const it of result.data || []) {
+        const published = iso(it.at || it.date || it.updatedAt);
+        if (!published || !withinLookback(published)) continue;
+        const text = cleanText(`${it.title || ''}. ${it.text || it.content || ''}`);
+        if (text.length < 15) continue;
+        out.push({
+          voc_id: `gp-${it.id || sha(text + published)}`,
+          source_channel: 'Google Play',
+          source_url: it.url || `https://play.google.com/store/apps/details?id=${cfg.appstore.googlePlayAppId}`,
+          author_hash: `gp_${sha(it.userName || it.userId || 'anon')}`,
+          published_at: published,
+          ingested_at: new Date().toISOString(),
+          raw_text: text.slice(0, 2000),
+          service_category: guessCategory(text),
+          journey_stage: guessStage(text)
+        });
+      }
+      return dedupe(out).slice(0, cfg.maxItemsPerSource);
+    } catch (e) { console.warn('google play direct scrape failed', e.message); return out; }
+  }
+
   try {
     const items = await runActorAndGetItems(cfg.actorIds.googlePlay, {
       appIds: [cfg.appstore.googlePlayAppId],
@@ -396,10 +421,19 @@ function buildMatrix(raw, signals) {
 
 async function main() {
   const collected = [];
-  if (cfg.sources.includes('youtube')) collected.push(...await fetchYouTube());
-  if (cfg.sources.includes('appstore') || cfg.sources.includes('apple')) collected.push(...await fetchAppStoreApple());
-  if (cfg.sources.includes('googleplay') || cfg.sources.includes('playstore')) collected.push(...await fetchGooglePlay());
-  if (cfg.sources.includes('internal_docs') || cfg.sources.includes('internal')) collected.push(...await fetchInternalDocs());
+  const sourceStatus = {};
+  if (cfg.sources.includes('youtube')) {
+    const rows = await fetchYouTube(); sourceStatus.YouTube = { requested: true, rows: rows.length }; collected.push(...rows);
+  }
+  if (cfg.sources.includes('appstore') || cfg.sources.includes('apple')) {
+    const rows = await fetchAppStoreApple(); sourceStatus['App Store'] = { requested: true, rows: rows.length }; collected.push(...rows);
+  }
+  if (cfg.sources.includes('googleplay') || cfg.sources.includes('playstore')) {
+    const rows = await fetchGooglePlay(); sourceStatus['Google Play'] = { requested: true, rows: rows.length }; collected.push(...rows);
+  }
+  if (cfg.sources.includes('internal_docs') || cfg.sources.includes('internal')) {
+    const rows = await fetchInternalDocs(); sourceStatus['Internal Docs'] = { requested: true, rows: rows.length }; collected.push(...rows);
+  }
   const raw = dedupe(collected);
   console.log(`[collect] ${raw.length} records after dedupe`);
 
@@ -466,6 +500,7 @@ async function main() {
   fs.mkdirSync('src/data', { recursive: true });
   fs.writeFileSync('public/data/ost_snapshot.json', JSON.stringify(snapshot, null, 2));
   fs.writeFileSync('src/data/ost_snapshot.json', JSON.stringify(snapshot, null, 2));
+  fs.writeFileSync('public/source_status.json', JSON.stringify({ generated_at: snapshot.meta.generated_at, lookbackDays: cfg.lookbackDays, sources: sourceStatus }, null, 2));
   console.log('[snapshot] wrote public/data/ost_snapshot.json and src/data/ost_snapshot.json');
 
   const sheetStatus = { configured: !!cfg.googleSheetId && fs.existsSync(cfg.googleServiceAccountFile), googleSheetId: cfg.googleSheetId ? 'configured' : 'missing', tabs: {} };

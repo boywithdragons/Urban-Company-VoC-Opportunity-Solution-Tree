@@ -57,6 +57,7 @@ export function daysFromPreset(preset) {
     case '14d': return 14;
     case '30d': return 30;
     case '8w': return 56;
+    case '1y': return 365;
     case 'all': return 'all';
     default: return 30;
   }
@@ -67,7 +68,7 @@ export function normalizeChannel(ch) {
   if (!v) return 'Internal Docs';
   const low = v.toLowerCase();
   if (low === 'youtube') return 'YouTube';
-  if (low === 'app store' || low === 'appstore' || low === 'apple app store' || low === 'apple_app_store') return 'App Store';
+  if (low === 'app store' || low === 'appstore' || low === 'apple app store' || low === 'apple_app_store' || low === 'apple' || low === 'itunes' || low === 'ios') return 'App Store';
   if (low === 'google play' || low === 'google_play' || low === 'play store' || low === 'playstore') return 'Google Play';
   if (low === 'internal docs' || low === 'internal' || low === 'internal_docs' || low === 'company_doc') return 'Internal Docs';
   return v;

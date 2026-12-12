@@ -1,0 +1,14 @@
+{
+  "generated_at": "2026-12-12T01:11:35.321Z",
+  "lookbackDays": 365,
+  "sources": {
+    "App Store": {
+      "requested": true,
+      "rows": 346
+    },
+    "Google Play": {
+      "requested": true,
+      "rows": 380
+    }
+  }
+}

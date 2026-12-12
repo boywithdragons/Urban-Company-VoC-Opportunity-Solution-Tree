@@ -15,8 +15,8 @@ import DiscoveryTree from './components/DiscoveryTree';
 import ImpactScenario from './components/ImpactScenario';
 
 const DEFAULT_FILTERS = {
-  preset: '30d',
-  customValue: 30,
+  preset: '1y',
+  customValue: 365,
   customUnit: 'days',
   metric: 'All',
   channel: 'All',
@@ -33,7 +33,7 @@ function normalizeChannel(v) {
   if (!s) return 'Internal Docs';
   if (s === 'reddit') return 'Reddit';
   if (s === 'youtube') return 'YouTube';
-  if (s === 'app store' || s === 'appstore' || s === 'apple app store') return 'App Store';
+  if (s === 'app store' || s === 'appstore' || s === 'apple app store' || s === 'apple' || s === 'itunes' || s === 'ios') return 'App Store';
   if (s === 'google play' || s === 'googleplay' || s === 'play store' || s === 'playstore') return 'Google Play';
   if (s === 'internal docs' || s === 'internal' || s === 'internal_docs' || s === 'company_doc') return 'Internal Docs';
   return v;
