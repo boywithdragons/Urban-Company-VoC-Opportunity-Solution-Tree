@@ -59,6 +59,14 @@ export default function App() {
   const [dataSource, setDataSource] = useState(() => localStorage.getItem('voc_data_source') || 'demo');
   const [lastSync, setLastSync] = useState(() => localStorage.getItem('voc_last_sync') || '');
   const [runStatus, setRunStatus] = useState(null);
+  const [sheetStatus, setSheetStatus] = useState(null);
+
+  useEffect(() => {
+    fetch(`./sheet_status.json?ts=${Date.now()}`, { cache: 'no-store' })
+      .then((response) => response.ok ? response.json() : null)
+      .then((status) => { if (status) setSheetStatus(status); })
+      .catch(() => {});
+  }, []);
 
   // support ?data= url for hosted JSON
   useEffect(() => {
@@ -366,6 +374,20 @@ export default function App() {
                 <button onClick={useDemoData} className="px-3 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50">Use demo data</button>
               </div>
             </div>
+            {sheetStatus && (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 animate-fade-in">
+                {['raw_voc','ai_signals','opportunity_matrix'].map((tab) => {
+                  const result = sheetStatus.tabs?.[tab];
+                  const loaded = result?.loaded;
+                  return (
+                    <div key={tab} className={`rounded-lg border px-3 py-2 text-xs ${loaded ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-amber-200 bg-amber-50 text-amber-800'}`}>
+                      <div className="font-semibold">{tab}</div>
+                      <div className="mt-1">{loaded ? `Loaded · ${result.rows} rows` : sheetStatus.error || result?.message || 'Not loaded yet'}</div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
             <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_auto] gap-2">
               <input value={sheetIdDraft} onChange={e => setSheetIdDraft(e.target.value)} placeholder="https://docs.google.com/spreadsheets/d/<SHEET_ID>/edit  or  SHEET_ID"
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />

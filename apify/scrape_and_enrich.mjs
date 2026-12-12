@@ -472,10 +472,14 @@ async function main() {
   if (!cfg.googleSheetId) {
     sheetStatus.error = 'GOOGLE_SHEET_ID is missing';
     fs.writeFileSync('sheet_status.json', JSON.stringify(sheetStatus, null, 2));
+    fs.mkdirSync('public', { recursive: true });
+    fs.writeFileSync('public/sheet_status.json', JSON.stringify(sheetStatus, null, 2));
     console.warn('[sheets] skipped: GOOGLE_SHEET_ID is missing');
   } else if (!fs.existsSync(cfg.googleServiceAccountFile)) {
     sheetStatus.error = `service account file missing: ${cfg.googleServiceAccountFile}`;
     fs.writeFileSync('sheet_status.json', JSON.stringify(sheetStatus, null, 2));
+    fs.mkdirSync('public', { recursive: true });
+    fs.writeFileSync('public/sheet_status.json', JSON.stringify(sheetStatus, null, 2));
     console.warn(`[sheets] skipped: service account file missing: ${cfg.googleServiceAccountFile}`);
   } else {
     try {
@@ -504,9 +508,12 @@ async function main() {
         console.log('[sheets] done: 3/3 tabs loaded');
       }
       fs.writeFileSync('sheet_status.json', JSON.stringify(sheetStatus, null, 2));
+      fs.writeFileSync('public/sheet_status.json', JSON.stringify(sheetStatus, null, 2));
     } catch (e) {
       sheetStatus.error = `${e.status || e.code || 'unknown'}: ${e.message || e}`;
       fs.writeFileSync('sheet_status.json', JSON.stringify(sheetStatus, null, 2));
+      fs.mkdirSync('public', { recursive: true });
+      fs.writeFileSync('public/sheet_status.json', JSON.stringify(sheetStatus, null, 2));
       console.error(`[sheets] FAILED setup: status=${e.status || e.code || 'unknown'} message=${e.message || e}`);
     }
   }
