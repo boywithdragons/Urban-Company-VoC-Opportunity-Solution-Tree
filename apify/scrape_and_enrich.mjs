@@ -30,8 +30,8 @@ const cfg = {
   lookbackDays: num(args.lookbackDays ?? fileCfg.lookbackDays ?? (fileCfg.lookback_unit === 'weeks' ? (fileCfg.lookback_value || 2) * 7 : (fileCfg.lookback_value || 14)), 14),
   sources: (args.sources ? String(args.sources).split(',') : (fileCfg.sources || ['youtube', 'appstore', 'googleplay', 'internal_docs'])).map(s => s.toLowerCase().trim()),
   product: args.target_product || fileCfg.product || 'Urban Company',
-  googleSheetId: args.googleSheetId || fileCfg.googleSheetId || process.env.GOOGLE_SHEET_ID,
-  googleServiceAccountFile: fileCfg.googleServiceAccountFile || process.env.GOOGLE_SERVICE_ACCOUNT_FILE || './secrets/service-account.json',
+  googleSheetId: args.googleSheetId || process.env.GOOGLE_SHEET_ID || (fileCfg.googleSheetId !== 'YOUR_GOOGLE_SHEET_ID' ? fileCfg.googleSheetId : undefined),
+  googleServiceAccountFile: process.env.GOOGLE_SERVICE_ACCOUNT_FILE || fileCfg.googleServiceAccountFile || './secrets/service-account.json',
   maxItemsPerSource: num(fileCfg.maxItemsPerSource || 50, 50),
   youtube: fileCfg.youtube || { queries: ['Urban Company review India', 'Urban Company app booking problem'], maxCommentsPerVideo: 50 },
   appstore: fileCfg.appstore || { googlePlayAppId: 'com.urbanclap.urbanclap', appleAppId: '1032480595', country: 'in' },
@@ -277,7 +277,7 @@ async function extractGemini(user) {
 }
 
 async function getSheetsClient() {
-  if (!cfg.googleSheetId) throw new Error('GOOGLE_SHEET_ID missing');
+  if (!cfg.googleSheetId || cfg.googleSheetId === 'YOUR_GOOGLE_SHEET_ID') throw new Error('GOOGLE_SHEET_ID missing or still set to placeholder');
   if (!fs.existsSync(cfg.googleServiceAccountFile)) throw new Error(`Service account file missing: ${cfg.googleServiceAccountFile}`);
   const auth = new google.auth.GoogleAuth({ keyFile: cfg.googleServiceAccountFile, scopes: ['https://www.googleapis.com/auth/spreadsheets'] });
   return google.sheets({ version: 'v4', auth: await auth.getClient() });
@@ -414,14 +414,16 @@ async function main() {
   fs.writeFileSync('src/data/ost_snapshot.json', JSON.stringify(snapshot, null, 2));
   console.log('[snapshot] wrote public/data/ost_snapshot.json and src/data/ost_snapshot.json');
 
-  if (cfg.googleSheetId && fs.existsSync(cfg.googleServiceAccountFile)) {
+  if (!cfg.googleSheetId) {
+    console.warn('[sheets] skipped: GOOGLE_SHEET_ID is missing');
+  } else if (!fs.existsSync(cfg.googleServiceAccountFile)) {
+    console.warn(`[sheets] skipped: service account file missing: ${cfg.googleServiceAccountFile}`);
+  } else {
     const sheets = await getSheetsClient();
     await upsertRows(sheets, 'raw_voc', 'voc_id', raw);
     await upsertRows(sheets, 'ai_signals', 'signal_id', signals);
     await upsertRows(sheets, 'opportunity_matrix', 'opportunity_title', matrix);
     console.log('[sheets] done');
-  } else {
-    console.warn('[sheets] skipped (missing GOOGLE_SHEET_ID or service account file)');
   }
 }
 

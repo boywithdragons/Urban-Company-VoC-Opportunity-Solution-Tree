@@ -38,6 +38,17 @@ jobs:
       - name: Install runner deps
         run: npm install --no-save apify-client googleapis
 
+      - name: Validate ingestion and Sheets configuration
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -e
+          test -n "$GOOGLE_SHEET_ID" || { echo "Missing repository secret: GOOGLE_SHEET_ID"; exit 1; }
+          test -n "$GOOGLE_SERVICE_ACCOUNT_JSON" || { echo "Missing repository secret: GOOGLE_SERVICE_ACCOUNT_JSON"; exit 1; }
+          test -n "${APIFY_TOKEN}" || echo "Warning: APIFY_TOKEN is missing; YouTube/App Store/Google Play actors will be skipped."
+
       - name: Run Apify enrichment (writes public/data/ost_snapshot.json)
         env:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
