@@ -1,5 +1,5 @@
 ﻿import React, { useMemo, useState } from 'react';
-import { X, Copy, Check, Play, ExternalLink, GitBranch, KeyRound } from 'lucide-react';
+import { X, Copy, Check, Play, ExternalLink, GitBranch, KeyRound, RefreshCw } from 'lucide-react';
 
 const WORKFLOW_FILE = (import.meta.env.VITE_GITHUB_WORKFLOW || 'sync-data.yml').trim();
 const REPO_OWNER = (import.meta.env.VITE_GITHUB_OWNER || 'boywithdragons').trim();
@@ -36,6 +36,32 @@ export default function PipelineTriggerModal({ lookbackDays, filters, onClose })
     try { await navigator.clipboard.writeText(text); setCopied(key); setTimeout(() => setCopied(''), 1400); } catch { /* noop */ }
   };
 
+  const pollLatestRun = async (pat, dispatchStartedAt) => {
+    const deadline = Date.now() + 10 * 60 * 1000;
+    while (Date.now() < deadline) {
+      const res = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/actions/workflows/${encodeURIComponent(WORKFLOW_FILE)}/runs?per_page=5`, {
+        headers: { 'Accept': 'application/vnd.github+json', 'Authorization': `Bearer ${pat}`, 'X-GitHub-Api-Version': '2022-11-28' }
+      });
+      if (!res.ok) throw new Error(`Could not read run status (HTTP ${res.status})`);
+      const data = await res.json();
+      const run = (data.workflow_runs || []).find((item) => !dispatchStartedAt || new Date(item.created_at).getTime() >= dispatchStartedAt);
+      if (run) {
+        setRunUrl(run.html_url);
+        if (run.status === 'completed') {
+          if (run.conclusion === 'success') {
+            setStatus({ type: 'ok', msg: 'Run completed successfully. Snapshot and Sheet updates should now be available.' });
+          } else {
+            setStatus({ type: 'error', msg: `Run failed: ${run.conclusion || 'unknown failure'}. Open the run for job and secret errors.` });
+          }
+          return;
+        }
+        setStatus({ type: 'loading', msg: `Run is ${run.status === 'in_progress' ? 'running' : 'queued'} — waiting for GitHub Actions to finish...` });
+      }
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+    }
+    setStatus({ type: 'error', msg: 'Timed out waiting for the workflow. Open Actions to check the latest run.' });
+  };
+
   const trigger = async () => {
     const pat = token.trim();
     if (!pat) { setStatus({ type: 'error', msg: 'Enter a GitHub PAT (workflow scope) to trigger the Actions workflow from the browser. The token is used only for this session.' }); return; }
@@ -56,36 +82,23 @@ export default function PipelineTriggerModal({ lookbackDays, filters, onClose })
         const txt = await res.text();
         throw new Error(`HTTP ${res.status}: ${txt.slice(0, 200)}`);
       }
-      setStatus({ type: 'ok', msg: 'Workflow dispatch accepted. GitHub Actions is starting the Apify sync run.' });
-      // Poll for latest run
-      await new Promise(r => setTimeout(r, 4000));
-      const runsRes = await fetch(`https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/actions/workflows/${encodeURIComponent(WORKFLOW_FILE)}/runs?per_page=1`, {
-        headers: { 'Accept': 'application/vnd.github+json', 'Authorization': `Bearer ${pat}`, 'X-GitHub-Api-Version': '2022-11-28' }
-      });
-      if (runsRes.ok) {
-        const data = await runsRes.json();
-        const run = data.workflow_runs?.[0];
-        if (run?.html_url) {
-          setRunUrl(run.html_url);
-          setStatus({ type: 'ok', msg: `Run queued/found: ${run.status}${run.conclusion ? ` (${run.conclusion})` : ''}. Open the run to watch live logs.` });
-        }
-      }
+      setStatus({ type: 'loading', msg: 'Workflow dispatch accepted. Waiting for GitHub Actions to queue the run...' });
+      await pollLatestRun(pat, Date.now() - 1000);
     } catch (e) {
       setStatus({ type: 'error', msg: `Trigger failed: ${e.message}. Check PAT scope (workflow), repo owner/name, and workflow file name.` });
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50">
-      <div className="absolute inset-0 bg-slate-900/40" onClick={onClose} />
-      <div className="absolute inset-x-0 bottom-0 md:inset-0 md:m-auto md:max-w-4xl md:h-[min(88vh,860px)] bg-white border border-slate-200 shadow-2xl rounded-t-2xl md:rounded-2xl flex flex-col overflow-hidden">
+    <div className="fixed inset-x-0 bottom-0 z-50 px-0 sm:px-4 pb-0 sm:pb-4 animate-slide-up" role="region" aria-label="Live pipeline runner">
+      <div className="mx-auto max-w-[1480px] max-h-[78vh] bg-white border border-slate-200 shadow-[0_-12px_40px_rgba(15,23,42,0.16)] rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-200 flex items-start justify-between gap-4">
           <div>
             <p className="text-[11px] font-semibold uppercase tracking-wide text-violet-700">Apify live run (GitHub Actions)</p>
             <h3 className="mt-1 text-lg font-bold text-slate-900">Run fresh VoC ingestion for this time window</h3>
             <p className="text-sm text-slate-500 mt-1">Triggers the Apify-powered GitHub Actions workflow. It scrapes sources, extracts OST signals with LLM, upserts Google Sheets, and commits a fresh snapshot.</p>
           </div>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-slate-100 text-slate-500"><X size={18} /></button>
+          <button onClick={onClose} className="p-2 rounded-lg hover:bg-slate-100 text-slate-500 press-feedback" aria-label="Collapse live pipeline panel"><X size={18} /></button>
         </div>
 
         <div className="p-5 overflow-y-auto space-y-4">
@@ -101,8 +114,9 @@ export default function PipelineTriggerModal({ lookbackDays, filters, onClose })
             <div className="flex flex-col sm:flex-row gap-2">
               <input type="password" value={token} onChange={e => setToken(e.target.value)} placeholder="github_pat_... (workflow scope)"
                 className="flex-1 px-3 py-2 rounded-lg border border-slate-200 text-sm" />
-              <button onClick={trigger} className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800">
-                <Play size={15} /> Run Live Report
+              <button onClick={trigger} disabled={status?.type === 'loading'} className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 disabled:opacity-70 press-feedback">
+                {status?.type === 'loading' ? <RefreshCw size={15} className="animate-spin-soft" /> : <Play size={15} />}
+                {status?.type === 'loading' ? 'Run in progress' : 'Run Live Report'}
               </button>
             </div>
             {status && (

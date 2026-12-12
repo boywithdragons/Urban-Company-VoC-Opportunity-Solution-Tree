@@ -48,11 +48,19 @@ jobs:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
           GOOGLE_SHEET_ID: ${{ secrets.GOOGLE_SHEET_ID }}
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          LLM_PROVIDER: ${{ vars.LLM_PROVIDER || 'openai' }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           set -e
           test -n "$GOOGLE_SHEET_ID" || { echo "Missing repository secret: GOOGLE_SHEET_ID"; exit 1; }
           test -n "$GOOGLE_SERVICE_ACCOUNT_JSON" || { echo "Missing repository secret: GOOGLE_SERVICE_ACCOUNT_JSON"; exit 1; }
-          test -n "${APIFY_TOKEN}" || echo "Warning: APIFY_TOKEN is missing; YouTube/App Store/Google Play actors will be skipped."
+          test -n "${APIFY_TOKEN}" || echo "Warning: APIFY_TOKEN is missing; YouTube/Google Play actors will be skipped."
+          if [ "$LLM_PROVIDER" = "gemini" ]; then
+            test -n "$GEMINI_API_KEY" || { echo "Missing repository secret: GEMINI_API_KEY for LLM_PROVIDER=gemini"; exit 1; }
+          else
+            test -n "$OPENAI_API_KEY" || { echo "Missing repository secret: OPENAI_API_KEY for LLM_PROVIDER=openai"; exit 1; }
+          fi
 
       - name: Run Apify enrichment (writes public/data/ost_snapshot.json)
         env:
@@ -75,6 +83,16 @@ jobs:
             --sources "${{ github.event.inputs.sources || 'youtube,appstore,googleplay,internal_docs' }}" \
             --target_product "${{ github.event.inputs.target_product || 'Urban Company' }}" \
             --config apify/input.example.json
+
+      - name: Publish Sheets diagnostic summary
+        if: always()
+        run: |
+          if [ -f sheet_status.json ]; then
+            node -e "const fs=require('fs'); const s=JSON.parse(fs.readFileSync('sheet_status.json','utf8')); let lines=['## Google Sheets status','',s.error ? '- Configuration: '+s.error : '- Configuration: configured']; for(const [tab,v] of Object.entries(s.tabs||{})){lines.push('- '+tab+': '+(v.loaded?'loaded ('+v.rows+' rows)':'FAILED ('+(v.status||'unknown')+') '+(v.message||'')));} fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\\n')+'\\n');"
+          else
+            echo '## Google Sheets status' >> "$GITHUB_STEP_SUMMARY"
+            echo '- No sheet_status.json was produced by the runner.' >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Commit snapshot
         run: |

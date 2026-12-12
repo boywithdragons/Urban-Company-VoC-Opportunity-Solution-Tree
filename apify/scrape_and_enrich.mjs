@@ -468,16 +468,47 @@ async function main() {
   fs.writeFileSync('src/data/ost_snapshot.json', JSON.stringify(snapshot, null, 2));
   console.log('[snapshot] wrote public/data/ost_snapshot.json and src/data/ost_snapshot.json');
 
+  const sheetStatus = { configured: !!cfg.googleSheetId && fs.existsSync(cfg.googleServiceAccountFile), googleSheetId: cfg.googleSheetId ? 'configured' : 'missing', tabs: {} };
   if (!cfg.googleSheetId) {
+    sheetStatus.error = 'GOOGLE_SHEET_ID is missing';
+    fs.writeFileSync('sheet_status.json', JSON.stringify(sheetStatus, null, 2));
     console.warn('[sheets] skipped: GOOGLE_SHEET_ID is missing');
   } else if (!fs.existsSync(cfg.googleServiceAccountFile)) {
+    sheetStatus.error = `service account file missing: ${cfg.googleServiceAccountFile}`;
+    fs.writeFileSync('sheet_status.json', JSON.stringify(sheetStatus, null, 2));
     console.warn(`[sheets] skipped: service account file missing: ${cfg.googleServiceAccountFile}`);
   } else {
-    const sheets = await getSheetsClient();
-    await upsertRows(sheets, 'raw_voc', 'voc_id', raw);
-    await upsertRows(sheets, 'ai_signals', 'signal_id', signals);
-    await upsertRows(sheets, 'opportunity_matrix', 'opportunity_title', matrix);
-    console.log('[sheets] done');
+    try {
+      const serviceAccount = JSON.parse(fs.readFileSync(cfg.googleServiceAccountFile, 'utf8'));
+      console.log(`[sheets] using service account ${serviceAccount.client_email || 'unknown email'}`);
+      const sheets = await getSheetsClient();
+      const tabs = [
+        ['raw_voc', 'voc_id', raw],
+        ['ai_signals', 'signal_id', signals],
+        ['opportunity_matrix', 'opp_id', matrix]
+      ];
+      let failures = 0;
+      for (const [tab, keyCol, rows] of tabs) {
+        try {
+          await upsertRows(sheets, tab, keyCol, rows);
+          sheetStatus.tabs[tab] = { loaded: true, rows: rows.length };
+        } catch (e) {
+          failures += 1;
+          sheetStatus.tabs[tab] = { loaded: false, rows: rows.length, status: e.status || e.code || 'unknown', message: e.message || String(e) };
+          console.error(`[sheets] FAILED ${tab}: status=${e.status || e.code || 'unknown'} message=${e.message || e}`);
+        }
+      }
+      if (failures) {
+        console.error(`[sheets] completed with ${failures}/3 tab failure(s); snapshot remains valid`);
+      } else {
+        console.log('[sheets] done: 3/3 tabs loaded');
+      }
+      fs.writeFileSync('sheet_status.json', JSON.stringify(sheetStatus, null, 2));
+    } catch (e) {
+      sheetStatus.error = `${e.status || e.code || 'unknown'}: ${e.message || e}`;
+      fs.writeFileSync('sheet_status.json', JSON.stringify(sheetStatus, null, 2));
+      console.error(`[sheets] FAILED setup: status=${e.status || e.code || 'unknown'} message=${e.message || e}`);
+    }
   }
 }
 

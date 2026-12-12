@@ -55,6 +55,7 @@ export default function App() {
   const [sheetDraft, setSheetDraft] = useState('');
   const [showSheetPanel, setShowSheetPanel] = useState(false);
   const [loadingSheet, setLoadingSheet] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [dataSource, setDataSource] = useState(() => localStorage.getItem('voc_data_source') || 'demo');
   const [lastSync, setLastSync] = useState(() => localStorage.getItem('voc_last_sync') || '');
   const [runStatus, setRunStatus] = useState(null);
@@ -259,11 +260,13 @@ export default function App() {
   }, []);
 
   const refreshSnapshot = async () => {
+    setRefreshing(true);
     setDataError(null);
     // If sheet is connected, prefer sheet; else try public snapshot JSON (cache-busted)
     const savedId = localStorage.getItem('voc_sheet_id');
     if (dataSource === 'sheet' && savedId) {
       await loadFromGoogleSheet({ silent: false });
+      setRefreshing(false);
       return;
     }
     try {
@@ -279,7 +282,9 @@ export default function App() {
       // fall back to bundled
       setData(snapshot);
       setDataSource('demo');
-      setDataError(`Could not refresh remote snapshot (${e.message}). Showing bundled demo snapshot.`);
+      setDataError(`Could not refresh remote snapshot (${e.message}). Showing the bundled snapshot.`);
+    } finally {
+      setRefreshing(false);
     }
   };
 
@@ -324,7 +329,7 @@ export default function App() {
                 <h1 className="text-lg sm:text-xl font-bold tracking-tight text-slate-900">Urban Company - VoC Opportunity Solution Tree</h1>
                 <span className="inline-flex items-center rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 text-[11px] font-semibold">Apify + Sheets + GitHub Actions</span>
                 <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold border ${dataSource === 'sheet' ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-slate-100 text-slate-600 border-slate-200'}`}>
-                  {dataSource === 'sheet' ? 'Source: Google Sheet (live)' : dataSource === 'snapshot_url' ? 'Source: Snapshot URL' : dataSource === 'snapshot' ? 'Source: Snapshot JSON' : 'Source: Demo snapshot'}
+                  {dataSource === 'sheet' ? 'Source: Google Sheet (live)' : dataSource === 'snapshot_url' ? 'Source: Snapshot URL' : dataSource === 'snapshot' ? 'Source: Snapshot JSON' : 'Source: Bundled snapshot'}
                 </span>
               </div>
               <p className="text-sm text-slate-500 mt-0.5">Continuous discovery engine: multi-channel VoC -&gt; Apify ingestion -&gt; LLM OST extraction -&gt; Google Sheets -&gt; ranked decisions.</p>
@@ -364,8 +369,8 @@ export default function App() {
             <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_auto] gap-2">
               <input value={sheetIdDraft} onChange={e => setSheetIdDraft(e.target.value)} placeholder="https://docs.google.com/spreadsheets/d/<SHEET_ID>/edit  or  SHEET_ID"
                 className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm" />
-              <button onClick={() => loadFromGoogleSheet()} disabled={loadingSheet} className="px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 disabled:opacity-60">
-                {loadingSheet ? 'Loading...' : 'Load live data'}
+              <button onClick={() => loadFromGoogleSheet()} disabled={loadingSheet} className="px-4 py-2 rounded-lg bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 disabled:opacity-70 press-feedback">
+                {loadingSheet ? <span className="inline-flex items-center gap-2"><RefreshCw size={15} className="animate-spin-soft" /> Loading sheet...</span> : 'Load live data'}
               </button>
               <button onClick={saveSheetLink} className="px-4 py-2 rounded-lg border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50">Save &amp; open sheet</button>
             </div>
@@ -400,7 +405,7 @@ export default function App() {
             )}
           </div>
           <div className="flex items-center gap-2 flex-wrap">
-            <button onClick={refreshSnapshot} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm font-medium hover:bg-slate-50"><RefreshCw size={15} /> Refresh data</button>
+            <button onClick={refreshSnapshot} disabled={refreshing} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm font-medium hover:bg-slate-50 disabled:opacity-70 press-feedback"><RefreshCw size={15} className={refreshing ? 'animate-spin-soft' : ''} /> {refreshing ? 'Refreshing...' : 'Refresh data'}</button>
             <button onClick={checkLatestRun} className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm font-medium hover:bg-slate-50"><Play size={15} /> Check run status</button>
             <a href={`https://github.com/${REPO_OWNER}/${REPO_NAME}/actions/workflows/${WORKFLOW_FILE}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-200 bg-white text-sm font-medium hover:bg-slate-50">Actions <ExternalLink size={14} /></a>
           </div>
@@ -413,6 +418,7 @@ export default function App() {
         </div>
 
         {activeView === 'matrix' && (
+          <div className="animate-fade-in">
           <div className="space-y-5">
             <PriorityBubbleChart rows={filtered} onSelect={setSelected} />
             <div className="flex items-center justify-between gap-3 flex-wrap">
@@ -428,11 +434,13 @@ export default function App() {
               {filtered.map((o) => (<OpportunityCardMobile key={o.opp_id} opp={o} onSelect={setSelected} />))}
             </div>
           </div>
+          </div>
         )}
 
-        {activeView === 'tree' && <OSTTree rows={filtered} onSelectOpportunity={setSelected} />}
+        {activeView === 'tree' && <div className="animate-fade-in"><OSTTree rows={filtered} onSelectOpportunity={setSelected} /></div>}
 
         {activeView === 'breakdown' && (
+          <div className="animate-fade-in">
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
             <ChannelJourneyHeatmap rows={journeyRows} />
             <div className="bg-white border border-slate-200 rounded-xl shadow-card p-4">
@@ -458,6 +466,7 @@ export default function App() {
                 })}
               </div>
             </div>
+          </div>
           </div>
         )}
 
